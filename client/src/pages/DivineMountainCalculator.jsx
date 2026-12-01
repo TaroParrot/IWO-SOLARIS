@@ -112,13 +112,13 @@ export default function DivineMountainCalculator() {
         {/* ---------- Anvil Calculation ---------- */}
         <section className="calc-card">
           <h2>Anvil Calculation</h2>
-          <Field label="Starting Anvil" {...bind(rate, setRate, "start")} />
-          <Field label="Ending Anvil" {...bind(rate, setRate, "end")} />
+          <Field label="Starting Hammer" {...bind(rate, setRate, "start")} />
+          <Field label="Ending Hammer" {...bind(rate, setRate, "end")} />
           <Field label="Time Elapse (min)" {...bind(rate, setRate, "minutes")} />
           <Results
             rows={[
-              ["Anvil Per Minute", r && formatNumber(r.perMin, 4)],
-              ["Anvil Per Hour", r && formatNumber(r.perHour)],
+              ["Hammer Per Minute", r && formatNumber(r.perMin, 4)],
+              ["Hammer Per Hour", r && formatNumber(r.perHour)],
             ]}
           />
         </section>
