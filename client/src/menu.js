@@ -51,7 +51,7 @@ export const menu = [
   {
     label: "Class Guide",
     children:[
-      {label: "Class Guide 1", path: "class-guide/resources-1"},
+      {label: "Necromancer ", path: "class-guide/necromancer-guide"},
       {label: "Class Guide 2", path: "class-guide/resources-2"},
       {label: "Class Guide 3", path: "class-guide/resources-3"},
       {label: "Class Guide 4", path: "class-guide/resources-4"},

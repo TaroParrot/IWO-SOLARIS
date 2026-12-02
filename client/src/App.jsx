@@ -16,6 +16,7 @@ import { leaves, requiresLogin } from "./menu.js";
 import AstralArenaGuide from "./pages/AstralArenaGuide.jsx";
 import DivineMountainCalculator from "./pages/DivineMountainCalculator.jsx";
 import EventAnvil from "./pages/EventAnvil.jsx";
+import NecromancerGuide from "./pages/NecromancerGuide.jsx";
 
 // Pages that have real content. Everything else shows a placeholder.
 const pages = {
@@ -27,6 +28,7 @@ const pages = {
   "event/astral-arena/guide": <AstralArenaGuide/>,
   "event/divine-mountain/Calculator": <DivineMountainCalculator/>,
   "resources/event-anvil-resources" : <EventAnvil/>,
+  "class-guide/necromancer-guide" : <NecromancerGuide/>,
 };
 
 function Protected({ children }) {
