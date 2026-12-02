@@ -7,7 +7,7 @@ const TIER_ORDER = {
   Mythic: 1,
   Legendary: 2,
   Epic: 3,
-  Starter: 4,
+  Rare: 4,
 };
 
 export default function Character() {

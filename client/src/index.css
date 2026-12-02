@@ -522,7 +522,7 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
 .tier-mythic    { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
 .tier-legendary { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
 .tier-epic      { background: #f3e8ff; color: #7e22ce; border: 1px solid #e9d5ff; }
-.tier-starter   { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+.tier-rare   { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
 
 /* Event Anvil page: paste at the bottom of index.css */
 

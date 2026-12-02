@@ -29,7 +29,7 @@ const makeRow = (tier) => (
 const mythic = makeRow("Mythic");
 const legendary = makeRow("Legendary");
 const epic = makeRow("Epic");
-const starter = makeRow("Starter");
+const rare = makeRow("Rare");
 
 export const characters = [
 
@@ -177,27 +177,27 @@ export const characters = [
 
   // ---------- Starter Characters ----------
 
-  starter("Jessie", "Rain of Fire", "10s",
+  rare("Jessie", "Rain of Fire", "10s",
     "% AOE damage", "Atk", null,
     "Debuff enemy Def", null, "Atk"),
 
-  starter("Lily", "Hail of Arrows", "12s",
+  rare("Lily", "Hail of Arrows", "12s",
     "% AOE damage", "Def", null,
     "% dodge chance", null, "Def"),
 
-  starter("Liz", "Hammer Of Retribution", "10s",
+  rare("Liz", "Hammer Of Retribution", "10s",
     "% Single target damage", "Def", null,
     "Debuff march speed", null, "Def"),
 
-  starter("Maddy", "Maddy", "15s",
+  rare("Maddy", "Maddy", "15s",
     "% defense for 8s", "Atk", null,
     "Heal %max heal", null, "Atk"),
 
-  starter("Nyakol", "Cat's Fury", "9s",
+  rare("Nyakol", "Cat's Fury", "9s",
     "% AtkSpeed for 5s", "HP", null,
     "% Atk", null, "HP"),
 
-  starter("Tara", "Farmer's Aegis", "15s",
+  rare("Tara", "Farmer's Aegis", "15s",
     "Flat heal", "HP", null,
     "% dodge chance", null, "HP"),
 ];

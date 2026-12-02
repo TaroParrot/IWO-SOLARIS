@@ -1,11 +1,15 @@
 import { useState } from "react";
 
 // Images live in client/public/characters/ and are named after the character:
-// lowercase, letters and numbers only (e.g. "Clarrisa" -> clarrisa.png).
-// Each extension is tried in order until one loads.
+// lowercase, spaces replaced with underscores (e.g. "Elira Noctilum" -> elira_noctilum.png).
 const EXTENSIONS = ["jpg", "png", "webp", "jpeg"];
 
-const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]/g, "");
+const slug = (name) =>
+  name
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, "_")         // spaces -> underscores
+    .replace(/[^a-z0-9_.]/g, ""); // keep letters, numbers, underscores and periods
 
 export default function CharacterCell({ name }) {
   const [tryIndex, setTryIndex] = useState(0);
