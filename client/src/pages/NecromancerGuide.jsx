@@ -206,7 +206,7 @@ export default function NecromancerGuide() {
         <p>
           Overall, necromancer is like the next step of valkyrie and the precursor to arcane and
           star mage. Where you would use her once you obtain several high damage AOE characters at
-          D0 until you are able to complete your mid game star mage or arcane mage roster.
+          D0 and strong attack or stat buff until you are able to complete your mid game star mage or arcane mage roster.
         </p>
       </Section>
 
