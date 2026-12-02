@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { characters } from "../data/characters.js"; // adjust path/name to your data file
+import { characters } from "../data/character.js"; // adjust path/name to your data file
 
 const TIERS = ["S", "A", "B", "C", "D"];
 const COLUMNS = [
