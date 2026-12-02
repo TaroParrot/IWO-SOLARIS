@@ -482,13 +482,6 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
 /* =========================================
    3. Large Full-Fit Table Layout
    ========================================= */
-.character-page {
-  width: 100%;
-  max-width: 2000px; /* Much wider container for large screens */
-  margin: 0 auto;
-  padding: 1.5rem 1.5rem;
-  box-sizing: border-box;
-}
 
 .character-table-wrapper {
   width: 100%;
@@ -672,6 +665,20 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
   color: #475569;
   border: 1px solid #e2e8f0;
 }
+
+.character-table th:nth-child(3),
+.character-table td:nth-child(3) { min-width: 12rem; }
+
+.character-table th:nth-child(n + 4),
+.character-table td:nth-child(n + 4) {
+  text-align: center;
+  font-size: 0.85rem;
+  min-width: 4.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.character-table th,
+.character-table td { padding-left: 0.6rem; padding-right: 0.6rem; }
 
 /* Event Anvil page: paste at the bottom of index.css */
 
