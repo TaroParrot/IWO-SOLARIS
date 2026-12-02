@@ -24,15 +24,15 @@ export const eventAnvilData = (tier) => [
   { level: 17, tier: "Mythic", cost: "5E+21", costFormatted: "5 ac", time: 610, totalTime: 4267, gems: 240, minSkippedPerGem: 2.5416666667, gemValueRanking: 10 },
   { level: 18, tier: "Mythic", cost: "5E+22", costFormatted: "50 ac", time: 660, totalTime: 4927, gems: 260, minSkippedPerGem: 2.5384615385, gemValueRanking: 11 },
 
-  { level: 19, tier: "Divine", cost: "5E+23", costFormatted: "500 ac", time: 710, totalTime: 5637, gems: 280, minSkippedPerGem: 2.5357142857, gemValueRanking: 12 },
-  { level: 20, tier: "Divine", cost: "5E+24", costFormatted: "5 ad", time: 760, totalTime: 6397, gems: 300, minSkippedPerGem: 2.5333333333, gemValueRanking: 13 },
-  { level: 21, tier: "Divine", cost: "5E+25", costFormatted: "50 ad", time: 810, totalTime: 7207, gems: 320, minSkippedPerGem: 2.5312500000, gemValueRanking: 14 },
-  { level: 22, tier: "Divine", cost: "5E+26", costFormatted: "500 ad", time: 860, totalTime: 8067, gems: 340, minSkippedPerGem: 2.5294117647, gemValueRanking: 15 },
+  { level: 19, tier: "Holy", cost: "5E+23", costFormatted: "500 ac", time: 710, totalTime: 5637, gems: 280, minSkippedPerGem: 2.5357142857, gemValueRanking: 12 },
+  { level: 20, tier: "Holy", cost: "5E+24", costFormatted: "5 ad", time: 760, totalTime: 6397, gems: 300, minSkippedPerGem: 2.5333333333, gemValueRanking: 13 },
+  { level: 21, tier: "Holy", cost: "5E+25", costFormatted: "50 ad", time: 810, totalTime: 7207, gems: 320, minSkippedPerGem: 2.5312500000, gemValueRanking: 14 },
+  { level: 22, tier: "Holy", cost: "5E+26", costFormatted: "500 ad", time: 860, totalTime: 8067, gems: 340, minSkippedPerGem: 2.5294117647, gemValueRanking: 15 },
 
-  { level: 23, tier: "Holy", cost: "5E+27", costFormatted: "5 ae", time: 910, totalTime: 8977, gems: 360, minSkippedPerGem: 2.5277777778, gemValueRanking: 17 },
-  { level: 24, tier: "Holy", cost: "5E+28", costFormatted: "50 ae", time: 960, totalTime: 9937, gems: 380, minSkippedPerGem: 2.5263157895, gemValueRanking: 18 },
-  { level: 25, tier: "Holy", cost: "5E+29", costFormatted: "500 ae", time: 1010, totalTime: 10947, gems: 400, minSkippedPerGem: 2.5250000000, gemValueRanking: 19 },
-  { level: 26, tier: "Holy", cost: "5E+30", costFormatted: "5 af", time: 1060, totalTime: 12007, gems: 420, minSkippedPerGem: 2.5238095238, gemValueRanking: 20 },
+  { level: 23, tier: "Divine", cost: "5E+27", costFormatted: "5 ae", time: 910, totalTime: 8977, gems: 360, minSkippedPerGem: 2.5277777778, gemValueRanking: 17 },
+  { level: 24, tier: "Divine", cost: "5E+28", costFormatted: "50 ae", time: 960, totalTime: 9937, gems: 380, minSkippedPerGem: 2.5263157895, gemValueRanking: 18 },
+  { level: 25, tier: "Divine", cost: "5E+29", costFormatted: "500 ae", time: 1010, totalTime: 10947, gems: 400, minSkippedPerGem: 2.5250000000, gemValueRanking: 19 },
+  { level: 26, tier: "Divine", cost: "5E+30", costFormatted: "5 af", time: 1060, totalTime: 12007, gems: 420, minSkippedPerGem: 2.5238095238, gemValueRanking: 20 },
 
   { level: 27, tier: "Eternal", cost: "5E+31", costFormatted: "50 af", time: 1110, totalTime: 13117, gems: 440, minSkippedPerGem: 2.5227272727, gemValueRanking: 21 },
   { level: 28, tier: "Eternal", cost: "5E+32", costFormatted: "500 af", time: 1160, totalTime: 14277, gems: 460, minSkippedPerGem: 2.5217391304, gemValueRanking: 22 },
