@@ -69,7 +69,7 @@ export const menu = [
     {
     label: "Other",
     children:[
-      {label: "Class Guide 1", path: "class-guide/resources-1"},
+      {label: "Character Ranker", path: "other/character-ranker"},
       {label: "Class Guide 2", path: "class-guide/resources-2"},
       {label: "Class Guide 3", path: "class-guide/resources-3"},
       {label: "Class Guide 4", path: "class-guide/resources-4"},
