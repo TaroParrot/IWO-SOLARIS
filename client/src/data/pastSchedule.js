@@ -26,7 +26,7 @@ export const schedule = [
     ],
     rows: [
       { date: "Sept 25 - Oct 9", character: "Clarissa", guaranteed: true },
-      { date: "Oct 9 - 22", character: "Elira", guaranteed: true },
+      { date: "Oct 9 - 22", character: "Elira Noctilum", guaranteed: true },
       { date: "Oct 23 - Nov 6", character: "Miyuki", guaranteed: false },
       { date: "Nov 7 -", character: "Siobhan", guaranteed: false },
       { date: "Nov 2x -", character: "Clarissa", guaranteed: true },
@@ -58,7 +58,7 @@ export const schedule = [
       { date: "Oct 1 - 6", character: "Rosalinda", artifact: "Feather Of Truth" },
       { date: "Oct 8 - 13", character: "Kasumi", artifact: "Mystic Pipe" },
       { date: "Oct 15 - 20", character: "Lativia", artifact: "Compass" },
-      { date: "Oct 22 - 27", character: "Kamila", artifact: "Horn of Overflow" },
+      { date: "Oct 22 - 27", character: "Camila", artifact: "Horn of Overflow" },
       { date: "Oct 29 - Nov 3", character: "Adora", artifact: "Mirror of Fates" },
       { date: "Nov 4 - 10", character: "Uzura", artifact: "Wings of Dawn" },
       { date: "Nov 12 - 17", character: "Rosalinda", artifact: "Hero's Goblet" },
