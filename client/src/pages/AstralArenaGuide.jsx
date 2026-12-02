@@ -38,7 +38,7 @@ export default function AstralArenaGuide() {
         7: Aoe Dmg Ability 
         8: Single Target Ability
       </p>
-    
+      <p> THIS IS ALL OUT DATED IM GONNA CRY </p>
     </section>
   );
 }
