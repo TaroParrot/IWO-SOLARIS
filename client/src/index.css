@@ -411,274 +411,96 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
 }
 
 /* Character page */
-/* =========================================
-   1. Search Input
-   ========================================= */
-.char-search {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  max-width: 340px;
-  margin-bottom: 1.5rem;
-}
-
-.char-search input {
-  padding: 0.75rem 0.95rem;
-  border: 2px solid var(--line);
-  border-radius: 10px;
-  background: #fff;
-  font: inherit;
-  color: var(--ink);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.char-search input:focus {
-  border-color: var(--ink);
-  outline: none;
-}
-
-.char-search input:focus-visible {
-  outline: 3px solid var(--sun);
-  outline-offset: 1px;
-}
-
-/* =========================================
-   2. Grid View (Scoped so it doesn't clash with Table)
-   ========================================= */
-.char-grid {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 1.5rem 1.25rem;
-}
-
-.char-tile {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.char-tile .char-img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
-  object-position: top;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #fff;
-}
-
-.char-tile .char-fallback {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-display);
-  font-size: 3rem;
-  color: var(--muted);
-}
-
-/* =========================================
-   3. Large Full-Fit Table Layout
-   ========================================= */
-
+/* ===== Character table ===== */
 .character-table-wrapper {
-  width: 100%;
+  max-width: 1100px;      /* change this number to make the table wider or narrower */
+  margin: 0 auto;
+  overflow-x: auto;
   background: #fff;
-  border: 2px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: 14px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
-  overflow: hidden;
 }
 
 .character-table {
   width: 100%;
+  min-width: 900px;       /* below this, the table scrolls sideways instead of squishing */
   table-layout: fixed;
   border-collapse: collapse;
   text-align: left;
-  font-size: 1rem; /* Bumped up from 0.875rem */
+  font-size: 0.85rem;
   color: var(--ink);
 }
 
-/* Proportional Column Widths (Total = 100%) */
-.character-table th:nth-child(1) { width: 17%; } /* Character */
-.character-table th:nth-child(2) { width: 9%; }  /* Tier */
-.character-table th:nth-child(3) { width: 26%; } /* Ability */
-.character-table th:nth-child(4) { width: 7.5%; } /* Cooldown */
-.character-table th:nth-child(5),
-.character-table th:nth-child(6),
-.character-table th:nth-child(7),
-.character-table th:nth-child(8),
-.character-table th:nth-child(9),
-.character-table th:nth-child(10) { width: 6.75%; } /* D0 - D5 (6 * 6.75% = 40.5%) */
+/* Column widths (add up to 100%) */
+.character-table th:nth-child(1)  { width: 15%; } /* Character */
+.character-table th:nth-child(2)  { width: 8%;  } /* Tier */
+.character-table th:nth-child(3)  { width: 13%; } /* Ability */
+.character-table th:nth-child(4)  { width: 6%;  } /* Cooldown */
+.character-table th:nth-child(5)  { width: 17%; } /* D0 */
+.character-table th:nth-child(6)  { width: 5%;  } /* D1 */
+.character-table th:nth-child(7)  { width: 4%;  } /* D2 */
+.character-table th:nth-child(8)  { width: 14%; } /* D3 */
+.character-table th:nth-child(9)  { width: 4%;  } /* D4 */
+.character-table th:nth-child(10) { width: 14%; } /* D5 */
 
-/* Table Headers */
 .character-table thead th {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  background: #f8fafc;
-  padding: 1rem 0.65rem;
+  padding: 0.6rem 0.7rem;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
   font-size: 0.8rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  border-bottom: 2px solid var(--line);
-  word-wrap: break-word;
-}
-
-/* Table Body Rows */
-.character-table tbody tr {
-  border-bottom: 1px solid var(--line);
-  transition: background-color 0.15s ease;
-}
-
-.character-table tbody tr:last-child {
-  border-bottom: none;
-}
-
-.character-table tbody tr:hover {
-  background-color: #f8fafc;
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 .character-table td {
-  padding: 1rem 0.65rem; /* Taller, roomier rows */
+  padding: 0.6rem 0.7rem;
+  border-bottom: 1px solid var(--line);
   vertical-align: middle;
-  word-wrap: break-word;
   overflow-wrap: break-word;
+  white-space: pre-line;  /* keeps the \n line breaks */
+  line-height: 1.35;
 }
 
-/* Center-align Cooldown and D0–D5 stats */
+.character-table tbody tr:last-child td { border-bottom: 0; }
+.character-table tbody tr:hover { background: var(--paper); }
+
+/* Center Cooldown and D0-D5 */
 .character-table th:nth-child(n + 4),
 .character-table td:nth-child(n + 4) {
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
 
-/* Ability column readability */
-.character-table td:nth-child(3) {
-  line-height: 1.45;
-  font-size: 0.95rem;
-}
-
-/* Larger Character Avatar + Name */
-.char {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-width: 0;
-}
-
+/* Avatar + name */
+.char { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
 .char .char-img,
 .char .char-fallback {
-  width: 3rem;
-  height: 3rem;
-  font-size: 1.05rem;
-}
-
-.char-name {
-  font-weight: 700;
-  font-size: 1rem;
-  line-height: 1.25;
-}
-
-/* Larger Tier Badge */
-.tier-badge {
-  padding: 0.3rem 0.7rem;
-  font-size: 0.78rem;
-}
-/* =========================================
-   4. Character Avatar + Name Cell
-   ========================================= */
-.char {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  white-space: nowrap;
-}
-
-.char .char-img {
   flex: none;
-  width: 7rem;
-  height: 7rem;
+  width: 2.2rem;
+  height: 2.2rem;
   border-radius: 50%;
-  object-fit: cover;
-  object-position: center top;
-  background: var(--line);
-  border: 2px solid var(--line);
 }
+.char .char-img { object-fit: cover; object-position: center top; background: var(--line); border: 0; aspect-ratio: auto; }
+.char .char-fallback { display: grid; place-items: center; background: var(--sun); color: var(--ink); font-size: 0.9rem; font-weight: 700; }
+.char-name { font-weight: 700; color: var(--ink); }
 
-.char .char-fallback {
-  display: grid;
-  place-items: center;
-  width: 7rem;
-  height: 7rem;
-  border-radius: 50%;
-  background: var(--moon);
-  color: var(--ink);
-  font-weight: 700;
-  font-size: 1rem;
-}
-
-.char-name {
-  font-weight: 700;
-  color: var(--ink);
-}
-
-/* =========================================
-   5. Tier Badges
-   ========================================= */
+/* Tier badges */
 .tier-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.25rem 0.65rem;
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   white-space: nowrap;
 }
-
-.tier-mythic {
-  background: #fee2e2;
-  color: #b91c1c;
-  border: 1px solid #fecaca;
-}
-
-.tier-legendary {
-  background: #fef3c7;
-  color: #b45309;
-  border: 1px solid #fde68a;
-}
-
-.tier-epic {
-  background: #f3e8ff;
-  color: #7e22ce;
-  border: 1px solid #e9d5ff;
-}
-
-.tier-starter {
-  background: #f1f5f9;
-  color: #475569;
-  border: 1px solid #e2e8f0;
-}
-
-.character-table th:nth-child(3),
-.character-table td:nth-child(3) { min-width: 12rem; }
-
-.character-table th:nth-child(n + 4),
-.character-table td:nth-child(n + 4) {
-  text-align: center;
-  font-size: 0.85rem;
-  min-width: 4.5rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.character-table th,
-.character-table td { padding-left: 0.6rem; padding-right: 0.6rem; }
+.tier-mythic    { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+.tier-legendary { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+.tier-epic      { background: #f3e8ff; color: #7e22ce; border: 1px solid #e9d5ff; }
+.tier-starter   { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
 
 /* Event Anvil page: paste at the bottom of index.css */
 
