@@ -1182,53 +1182,143 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
 /* Divine Mountain calculator */
 .calc-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: 1.5rem;
   align-items: start;
 }
 .calc-col { display: flex; flex-direction: column; gap: 1.5rem; }
 
+/* ---------- cards ---------- */
 .calc-card {
-  padding: 1.25rem 1.35rem 0.75rem;
+  padding: 1.4rem 1.5rem 1.1rem;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 14px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03);
 }
 .calc-card h2 {
-  margin-bottom: 1rem;
-  padding-bottom: 0.6rem;
-  border-bottom: 3px solid var(--sun);
+  position: relative;
+  margin: 0 0 1.25rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--line);
   font-family: var(--font-display);
-  font-size: 1.1rem;
+  font-size: 1.15rem;
+  line-height: 1.25;
 }
-.calc-card h3 { margin: 1.5rem 0 0.8rem; font-size: 1rem; }
+/* short sun-colored bar sits on top of the hairline */
+.calc-card h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 3rem;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--sun);
+}
+.calc-card h3 {
+  margin: 1.75rem 0 0.9rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-size: 1rem;
+}
 
-.calc-field { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.9rem; }
-.calc-field label { font-size: 0.95rem; font-weight: 500; }
+/* ---------- inputs ---------- */
+.calc-field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1rem; }
+.calc-field label { font-size: 0.9rem; font-weight: 600; }
 .calc-field input {
   width: 100%;
-  padding: 0.6rem 0.8rem;
-  border: 2px solid var(--line);
+  padding: 0.65rem 0.85rem;
+  border: 1.5px solid var(--line);
   border-radius: 10px;
   background: #fff;
   color: var(--ink);
   font: inherit;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.calc-field input:focus { border-color: var(--ink); outline: none; }
-.calc-field input:focus-visible { outline: 3px solid var(--sun); outline-offset: 1px; }
+.calc-field input:hover { border-color: color-mix(in srgb, var(--ink) 40%, var(--line)); }
+.calc-field input:focus {
+  border-color: var(--ink);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sun) 45%, transparent);
+}
+.calc-field input:focus-visible { outline: 3px solid var(--sun); outline-offset: 1px; box-shadow: none; }
 .calc-hint { color: var(--muted); font-size: 0.8rem; }
 
-.calc-results { margin: 0.25rem 0 0.5rem; padding-top: 0.25rem; border-top: 1px solid var(--line); }
+/* ---------- segmented toggle (time elapsed / start and end) ---------- */
+.calc-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  margin-bottom: 1.1rem;
+  padding: 3px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--line) 70%, #fff);
+}
+.calc-toggle label { position: relative; display: block; cursor: pointer; }
+.calc-toggle input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.calc-toggle span {
+  display: block;
+  padding: 0.5rem 0.6rem;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: center;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.calc-toggle label:hover span { color: var(--ink); }
+.calc-toggle input:checked + span {
+  background: #fff;
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+}
+.calc-toggle input:focus-visible + span { outline: 3px solid var(--sun); outline-offset: 1px; }
+
+/* ---------- results ---------- */
+.calc-results {
+  margin: 0.4rem 0 0.4rem;
+  padding: 0.35rem 1rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--sun) 12%, #fff);
+}
 .calc-result {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
   gap: 1rem;
-  padding: 0.55rem 0;
-  border-bottom: 1px solid var(--line);
+  padding: 0.65rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--sun) 28%, transparent);
 }
 .calc-result:last-child { border-bottom: 0; }
-.calc-result dt { color: var(--muted); }
-.calc-result dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.calc-result dt { flex-shrink: 0; color: var(--muted); font-size: 0.92rem; }
+.calc-result dd {
+  min-width: 0;
+  max-width: 62%;
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.02rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  overflow-wrap: anywhere; /* long "Which Levels to Gem" lists wrap instead of overflowing */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calc-field input,
+  .calc-toggle span { transition: none; }
+}
 
 /* Necromancer class guide: paste at the bottom of index.css */
 

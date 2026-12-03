@@ -25,11 +25,12 @@ export const schedule = [
       { key: "guaranteed", label: "Guaranteed", type: "yesno" },
     ],
     rows: [
-      { date: "Sept 25 - Oct 9", character: "Clarissa", guaranteed: true },
+      { date: "Sept 25 - Oct 8", character: "Clarissa", guaranteed: true },
       { date: "Oct 9 - 22", character: "Elira Noctilum", guaranteed: true },
-      { date: "Oct 23 - Nov 6", character: "Miyuki", guaranteed: false },
-      { date: "Nov 7 -", character: "Siobhan", guaranteed: false },
-      { date: "Nov 2x -", character: "Clarissa", guaranteed: true },
+      { date: "Oct 23 - Nov 5", character: "Miyuki", guaranteed: false },
+      { date: "Nov 6 - Nov 17", character: "Siobhan", guaranteed: false },
+      { date: "Nov 19 - Nov 30", character: "Clarissa", guaranteed: true },
+      { date: "Dec 1 - Dec 7", character: "Shana", guaranteed: false },
     ],
   },
   {

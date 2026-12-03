@@ -61,6 +61,36 @@ export function anvilRate(start, end, minutes) {
   return { perMin, perHour: perMin * 60 };
 }
 
+// Accepts "2:30 PM", "2:30pm", "14:30", "14:30:15", "9 am". Returns minutes since midnight.
+export function parseTime(text) {
+  const m = String(text)
+    .trim()
+    .toLowerCase()
+    .match(/^(\d{1,2})(?::(\d{2}))?(?::(\d{2}))?\s*(am|pm|a|p)?$/);
+  if (!m) return null;
+  const meridiem = m[4];
+  if (!m[2] && !meridiem) return null; // a bare "14" is ambiguous
+  let hours = Number(m[1]);
+  const mins = Number(m[2] ?? 0);
+  const secs = Number(m[3] ?? 0);
+  if (mins > 59 || secs > 59) return null;
+  if (meridiem) {
+    if (hours < 1 || hours > 12) return null;
+    hours = (hours % 12) + (meridiem.startsWith("p") ? 12 : 0);
+  } else if (hours > 23) {
+    return null;
+  }
+  return hours * 60 + mins + secs / 60;
+}
+
+// Minutes from start to end. If end is earlier than start, it is treated as the next day.
+export function minutesBetween(startText, endText) {
+  const start = parseTime(startText);
+  const end = parseTime(endText);
+  if (start == null || end == null) return null;
+  return end >= start ? end - start : end + MINUTES_PER_DAY - start;
+}
+
 // ---------- anvil levels (uses eventAnvilData rows) ----------
 
 const costOf = (row) => Number(row.cost);
@@ -123,6 +153,65 @@ export function desiredAnvil({ levels, currentLevel, desired, eventDays }) {
     gems: gemsToSkip(rows, deficit),
   };
 }
+
+// ---------- which levels to gem ----------
+
+/**
+ * Cheapest set of levels (by gems) whose combined time covers the deficit.
+ * Considers only levels in (fromLevel, upToLevel], each used at most once.
+ * Returns { status: "none" | "short" | "ok", levels: number[], gems: number }
+ */
+export function gemLevels({ levels, fromLevel = 0, upToLevel, deficitMin }) {
+  const target = Math.ceil(Math.round(deficitMin * 1e4) / 1e4);
+  if (!(target > 0)) return { status: "none", levels: [], gems: 0 };
+
+  const items = between(levels, fromLevel, upToLevel).filter((r) => r.time > 0);
+
+  let dp = new Array(target + 1).fill(Infinity);
+  dp[0] = 0;
+  const took = [];
+  const from = [];
+
+  for (const item of items) {
+    const next = dp.slice();
+    const tk = new Array(target + 1).fill(false);
+    const fr = new Array(target + 1).fill(0);
+    for (let j = 0; j <= target; j++) {
+      if (dp[j] === Infinity) continue;
+      const nj = Math.min(target, j + item.time); // time past the target is capped
+      const cost = dp[j] + item.gems;
+      if (cost < next[nj]) {
+        next[nj] = cost;
+        tk[nj] = true;
+        fr[nj] = j;
+      }
+    }
+    dp = next;
+    took.push(tk);
+    from.push(fr);
+  }
+
+  if (dp[target] === Infinity) return { status: "short", levels: [], gems: 0 };
+
+  const chosen = [];
+  let j = target;
+  for (let i = items.length - 1; i >= 0; i--) {
+    if (took[i][j]) {
+      chosen.push(items[i].level);
+      j = from[i][j];
+    }
+  }
+  return { status: "ok", levels: chosen.sort((a, b) => a - b), gems: dp[target] };
+}
+
+export const formatGemLevels = (res) =>
+  !res
+    ? "-"
+    : res.status === "none"
+      ? "None"
+      : res.status === "short"
+        ? "Not enough time"
+        : res.levels.join(", ");
 
 // ---------- hammers and levels ----------
 

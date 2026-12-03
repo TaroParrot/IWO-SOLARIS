@@ -4,10 +4,13 @@ import {
   anvilRate,
   desiredAnvil,
   finalLevel,
+  formatGemLevels,
   formatGold,
   formatNumber,
+  gemLevels,
   hammersBetween,
   maxAnvil,
+  minutesBetween,
   parseGold,
   parseNumber,
 } from "../util/divineMountainCalc.js";
@@ -49,7 +52,14 @@ export default function DivineMountainCalculator() {
   const topLevel = levels[levels.length - 1].level;
 
   // Starting values are the examples from your sheet. Change them freely.
-  const [rate, setRate] = useState({ start: "3664", end: "4646", minutes: "60" });
+  const [rate, setRate] = useState({
+    start: "3664",
+    end: "4646",
+    mode: "elapse", // "elapse" or "times"
+    minutes: "60",
+    startTime: "2:00 PM",
+    endTime: "3:00 PM",
+  });
   const [max, setMax] = useState({ goldPerSec: "5ae", currentGold: "0", currentLevel: "0", days: "4" });
   const [want, setWant] = useState({ level: "24", eventDays: "5.5" });
   const [hammer, setHammer] = useState({ hammers: "70000", current: "123", desired: "215" });
@@ -64,9 +74,11 @@ export default function DivineMountainCalculator() {
   const rateResult = useMemo(() => {
     const start = parseNumber(rate.start);
     const end = parseNumber(rate.end);
-    const minutes = parseNumber(rate.minutes);
+    const minutes =
+      rate.mode === "elapse" ? parseNumber(rate.minutes) : minutesBetween(rate.startTime, rate.endTime);
     if ([start, end, minutes].includes(null)) return null;
-    return anvilRate(start, end, minutes);
+    const result = anvilRate(start, end, minutes);
+    return result && { ...result, minutes };
   }, [rate]);
 
   const maxResult = useMemo(() => {
@@ -84,6 +96,22 @@ export default function DivineMountainCalculator() {
     return desiredAnvil({ levels, currentLevel, desired, eventDays });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [want, currentLevel, levels]);
+
+  const maxGemPlan = useMemo(
+    () =>
+      maxResult
+        ? gemLevels({ levels, fromLevel: currentLevel, upToLevel: maxResult.highest, deficitMin: maxResult.deficitMin })
+        : null,
+    [maxResult, currentLevel, levels]
+  );
+
+  const wantGemPlan = useMemo(() => {
+    const desired = clampLevel(want.level);
+    return wantResult && desired != null
+      ? gemLevels({ levels, fromLevel: currentLevel, upToLevel: desired, deficitMin: wantResult.deficitMin })
+      : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wantResult, want.level, currentLevel, levels]);
 
   const hammerResult = useMemo(() => {
     const hammers = parseNumber(hammer.hammers);
@@ -114,9 +142,41 @@ export default function DivineMountainCalculator() {
           <h2>Anvil Calculation</h2>
           <Field label="Starting Hammer" {...bind(rate, setRate, "start")} />
           <Field label="Ending Hammer" {...bind(rate, setRate, "end")} />
-          <Field label="Time Elapse (min)" {...bind(rate, setRate, "minutes")} />
+          <div className="calc-toggle" role="radiogroup" aria-label="Time input">
+            <label>
+              <input
+                type="radio"
+                name="rate-mode"
+                checked={rate.mode === "elapse"}
+                onChange={() => setRate({ ...rate, mode: "elapse" })}
+              />
+              <span>Time elapsed</span>
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="rate-mode"
+                checked={rate.mode === "times"}
+                onChange={() => setRate({ ...rate, mode: "times" })}
+              />
+              <span>Start and end time</span>
+            </label>
+          </div>
+          {rate.mode === "elapse" ? (
+            <Field label="Time Elapse (min)" {...bind(rate, setRate, "minutes")} />
+          ) : (
+            <>
+              <Field label="Start Time" hint="e.g. 2:30 PM or 14:30" {...bind(rate, setRate, "startTime")} />
+              <Field
+                label="End Time"
+                hint="If earlier than start, counts as the next day"
+                {...bind(rate, setRate, "endTime")}
+              />
+            </>
+          )}
           <Results
             rows={[
+              ...(rate.mode === "times" ? [["Time Elapsed (min)", r && formatNumber(r.minutes)]] : []),
               ["Hammer Per Minute", r && formatNumber(r.perMin, 4)],
               ["Hammer Per Hour", r && formatNumber(r.perHour)],
             ]}
@@ -140,11 +200,25 @@ export default function DivineMountainCalculator() {
                 ["Time Deficit (hour)", m && formatNumber(m.deficitHours)],
                 ["Time Deficit (min)", m && formatNumber(m.deficitMin)],
                 ["Gem Required", m && formatNumber(m.gems)],
+                ["Which Levels to Gem", formatGemLevels(maxGemPlan)],
               ]}
             />
           </section>
 
-
+          <section className="calc-card">
+            <h2>Anvil Desired Calculation</h2>
+            <Field label="Anvil Desired" hint={`0 to ${topLevel}`} {...bind(want, setWant, "level")} />
+            <Field label="Event Length (days)" {...bind(want, setWant, "eventDays")} />
+            <Results
+              rows={[
+                ["Gold Required", w && formatGold(w.goldRequired)],
+                ["Time Required (Min)", w && formatNumber(w.timeRequired)],
+                ["Time Deficit (min)", w && formatNumber(w.deficitMin)],
+                ["Gem Required", w && formatNumber(w.gems)],
+                ["Which Levels to Gem", formatGemLevels(wantGemPlan)],
+              ]}
+            />
+          </section>
         </div>
 
         {/* ---------- Level Calculation ---------- */}
