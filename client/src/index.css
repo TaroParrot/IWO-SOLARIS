@@ -1581,3 +1581,110 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
   .rank-tile { width: 4.2rem; }
   .rank-img { width: 3.5rem; height: 3.5rem; }
 }
+
+/* Divine Mountain guide. Reuses .calc-card and .calc-results from the calculator styles. */
+.guide-card { margin-bottom: 1.5rem; }
+.guide-card p { margin: 0 0 1rem; line-height: 1.6; }
+
+.guide-methods {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+.guide-methods .guide-card { margin-bottom: 0; }
+
+.guide-badge {
+  display: inline-block;
+  margin-left: 0.6rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sun) 25%, #fff);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.guide-subhead {
+  margin: 1.25rem 0 0.7rem;
+  padding-top: 0;
+  border-top: 0;
+  font-size: 0.95rem;
+}
+
+/* progression: Auto Skill -> Basic Attack -> Mighty Conqueror */
+.guide-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+.guide-path li {
+  padding: 0.5rem 0.9rem;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-weight: 600;
+}
+.guide-path li + li::before {
+  content: "\2192";
+  margin-right: 0.9rem;
+  margin-left: -0.2rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+.guide-path li:last-child {
+  border-color: var(--sun);
+  background: color-mix(in srgb, var(--sun) 12%, #fff);
+}
+
+/* requirement list */
+.guide-stats {
+  margin: 0 0 1rem;
+  padding: 0.35rem 1rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--sun) 12%, #fff);
+}
+.guide-stat {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--sun) 28%, transparent);
+}
+.guide-stat:last-child { border-bottom: 0; }
+.guide-stat dt { color: var(--muted); font-size: 0.92rem; }
+.guide-stat dd { margin: 0; font-weight: 600; line-height: 1.45; }
+
+/* benchmark rows stack label above methods on narrow screens */
+.guide-benchmark dd { max-width: 70%; }
+
+.guide-steps { margin: 0 0 1rem; padding-left: 1.4rem; line-height: 1.6; }
+.guide-steps li { margin-bottom: 0.35rem; }
+.guide-steps li::marker { color: var(--muted); font-weight: 700; }
+
+/* callouts */
+.guide-callout {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--line);
+  border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, var(--line) 35%, #fff);
+  font-size: 0.93rem;
+}
+.guide-callout-warn {
+  border-left-color: #c2410c;
+  background: #fff4ec;
+}
+
+@media (max-width: 480px) {
+  .guide-stat { grid-template-columns: 1fr; gap: 0.15rem; }
+  .guide-benchmark { flex-direction: column; gap: 0.2rem; }
+  .guide-benchmark dd { max-width: 100%; text-align: left; }
+}
