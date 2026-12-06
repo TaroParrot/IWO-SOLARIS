@@ -109,7 +109,7 @@ export const characters = [
     "Revive on death (once per wave)"),
 
   legendary("Raven", "Wings of Darkness", "17s",
-    "Reduce ennemy damage for 7s", null, null,
+    "Reduce ennemy damage for 7s", "HP", null,
     "Reduce ennemy AtkSpeed", null,
     "Increase buff duration by 20%"),
 
@@ -122,24 +122,24 @@ export const characters = [
     "% crit chance", null, "10% crit chance"),
 
   legendary("Vendetta", null, "15s",
-    "% AOE DOT for 3s", null, null,
+    "% AOE DOT for 3s", "HP", null,
     "Debuff march speed (? %)", null, "15% Atk"),
 
   legendary("Ruby", null, "20s",
-    "% Single target damage", null, null,
+    "% Single target damage", "Atk", null,
     "% atk hp heal", null, "10% True Dmg"),
 
   legendary("Mori", "Strike from the shadows", null,
-    "% Single target damage", null, null,
+    "% Single target damage", "Def", null,
     "Debuff % Def for 5 sec", null,
     "-1s cd on aa crit to a randome skill"),
 
   legendary("Impa", null, "15s",
-    "sheild % max hp", null, null,
+    "sheild % max hp", "Def", null,
     null, null, null),
 
   legendary("Hitoru", null, "20s",
-    "% heal", null, null,
+    "% heal", "Def", null,
     "Increase enemy damage taken", null,
     "heal on dodge"),
 

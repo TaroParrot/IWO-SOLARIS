@@ -86,13 +86,13 @@ const METHODS = [
     summary:
       "Builds on the basic attack farm and brings the splash damage of Mighty Conqueror into play.",
     stats: [
-      ["Character", "None"],
-      ["Gear", "Mythic level item required (~250k damage needed)"],
+      ["Character", "None (depend on boss buff character could be used)"],
+      ["Gear", "Mythic level item required (5x archer damage)"],
       ["Anvil", "15+"],
       ["Stage", "One shot wave + boss 1 shots you"],
       ["Hammer rate", "1400+ (seen rates of 1700/h)"],
     ],
-    note: "Similar to the basic attack farm, make sure not to get ATK SPD before reaching the damage threshold.",
+    note: "Similar to the basic attack farm, make sure not to get more ATK SPD before reaching the damage threshold.",
   },
 ];
 
