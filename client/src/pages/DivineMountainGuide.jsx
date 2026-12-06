@@ -74,7 +74,7 @@ const METHODS = [
       ["Anvil", "10 - 11"],
       ["Gear", "Enough ATK to 1 shot mobs with auto attack (usually above 40k damage). Unlocking Legendary gear is recommended before attempting this farm."],
       ["Stage", "One shot wave + boss 1 shots you"],
-      ["Hammer rate", "900 - 1300"],
+      ["Hammer rate", "800 - 1100"],
     ],
     note: "This is where class diversity helps. You could use the Mage class to get the stats to one shot mobs, or the Archer class for the attack speed to kill waves faster.",
     warning: "Don't stack too much ATK SPD or you will one shot the boss. Get the damage needed to one shot mobs before getting any ATK SPD.",
@@ -87,7 +87,7 @@ const METHODS = [
       "Builds on the basic attack farm and brings the splash damage of Mighty Conqueror into play.",
     stats: [
       ["Character", "None (depend on boss buff character could be used)"],
-      ["Gear", "Mythic level item required (5x archer damage)"],
+      ["Gear", "Mythic level item required (5x archer farm damage required)"],
       ["Anvil", "15+"],
       ["Stage", "One shot wave + boss 1 shots you"],
       ["Hammer rate", "1400+ (seen rates of 1700/h)"],
