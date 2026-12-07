@@ -17,13 +17,17 @@ const slug = (name) =>
 
 const allNames = characters.map((c) => c.name);
 const cellId = (col, tier) => `${col}:${tier}`;
+// Shrink long row names so they fit inside the label cell.
+const ROW_NAME_MAX = 14;
+const rowFontSize = (label) =>
+  `${Math.min(1.15, Math.max(0.55, 5 / (0.62 * Math.max(label.length, 1))))}rem`;
 const newRowId = () => "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const newColumnId = () =>
   "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 // Load saved columns + rankings and drop any characters that no longer exist.
 function loadState() {
-  const state = { columns: DEFAULT_COLUMNS, rows: DEFAULT_ROWS, board: {} };
+  const state = { columns: DEFAULT_COLUMNS, rows: DEFAULT_ROWS, board: {}, showDelete: true, showDupes: true };
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (!saved) return state;
@@ -34,6 +38,8 @@ function loadState() {
     if (Array.isArray(saved.rows)) {
       state.rows = saved.rows.filter((r) => r && r.id && typeof r.label === "string");
     }
+    state.showDelete = saved.showDelete !== false;
+    state.showDupes = saved.showDupes !== false;
     const rowIds = new Set(state.rows.map((r) => r.id));
     const legacyDupes = saved.dupes || {}; // older saves kept one global value per character
     const ids = new Set(state.columns.map((c) => c.id));
@@ -93,14 +99,16 @@ export default function CharacterRanker() {
   const [newRowName, setNewRowName] = useState("");
   const [selected, setSelected] = useState(null); // { name, from } for tap-to-move
   const [overZone, setOverZone] = useState(null);
+  const [showDelete, setShowDelete] = useState(initial.showDelete); // × buttons on rows and columns
+  const [showDupes, setShowDupes] = useState(initial.showDupes); // D0-D5 dropdown on placed characters
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ columns, rows, board }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ columns, rows, board, showDelete, showDupes }));
     } catch {
       /* storage unavailable, ignore */
     }
-  }, [columns, rows, board]);
+  }, [columns, rows, board, showDelete, showDupes]);
 
   // ---------- column management ----------
   function addColumn() {
@@ -266,7 +274,7 @@ export default function CharacterRanker() {
       >
         <span className="rank-avatar-wrap">
           <Avatar name={name} />
-          {zone !== "pool" && (
+          {showDupes && zone !== "pool" && (
             <select
               className="rank-dupe"
               value={d}
@@ -302,11 +310,12 @@ export default function CharacterRanker() {
         character and then tap a row.
       </p>
 
+      <div className="rank-adds">
       <div className="rank-add">
         <input
           className="rank-add-input"
           type="text"
-          placeholder="New column name (e.g. Buff)"
+          placeholder="New column name (e.g. Speed)"
           value={newName}
           maxLength={30}
           onChange={(e) => setNewName(e.target.value)}
@@ -323,9 +332,9 @@ export default function CharacterRanker() {
         <input
           className="rank-add-input"
           type="text"
-          placeholder="New row name (e.g. D5 sideline )"
+          placeholder="New row name (e.g. E)"
           value={newRowName}
-          maxLength={20}
+          maxLength={ROW_NAME_MAX}
           onChange={(e) => setNewRowName(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") addRow();
@@ -336,6 +345,7 @@ export default function CharacterRanker() {
           Add row
         </button>
       </div>
+      </div>
 
       <div className="rank-toolbar">
         <span className="rank-hint">
@@ -343,9 +353,29 @@ export default function CharacterRanker() {
             ? `Moving ${selected.name}. Tap a row, or the pool to remove it.`
             : "Drag from the bottom box into any column."}
         </span>
-        <button type="button" className="chip" onClick={reset}>
-          Reset
-        </button>
+        <div className="rank-toolbar-actions">
+          <label className="rank-toggle">
+            <input
+              type="checkbox"
+              checked={showDelete}
+              onChange={(e) => setShowDelete(e.target.checked)}
+            />
+            <span className="rank-switch" aria-hidden="true" />
+            <span>Delete buttons</span>
+          </label>
+          <label className="rank-toggle">
+            <input
+              type="checkbox"
+              checked={showDupes}
+              onChange={(e) => setShowDupes(e.target.checked)}
+            />
+            <span className="rank-switch" aria-hidden="true" />
+            <span>D boxes</span>
+          </label>
+          <button type="button" className="chip" onClick={reset}>
+            Reset
+          </button>
+        </div>
       </div>
 
       <div className="rank-scroll">
@@ -362,6 +392,7 @@ export default function CharacterRanker() {
                   onChange={(e) => renameColumn(c.id, e.target.value)}
                   aria-label="Column name"
                 />
+                {showDelete && (
                 <button
                   type="button"
                   className="rank-col-delete"
@@ -371,6 +402,7 @@ export default function CharacterRanker() {
                 >
                   ×
                 </button>
+                )}
               </div>
             ))}
             {columns.length === 0 && (
@@ -388,10 +420,12 @@ export default function CharacterRanker() {
                   className="rank-label-input"
                   type="text"
                   value={r.label}
-                  maxLength={20}
+                  maxLength={ROW_NAME_MAX}
+                  style={{ fontSize: rowFontSize(r.label) }}
                   onChange={(e) => renameRow(r.id, e.target.value)}
                   aria-label="Row name"
                 />
+                {showDelete && (
                 <button
                   type="button"
                   className="rank-row-delete"
@@ -401,6 +435,7 @@ export default function CharacterRanker() {
                 >
                   ×
                 </button>
+                )}
               </div>
               {columns.map((c) => {
                 const id = cellId(c.id, r.id);

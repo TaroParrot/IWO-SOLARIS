@@ -1445,65 +1445,110 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
 .cg-priority li:first-child .cg-chip { border-color: var(--sun); background: var(--sun); font-weight: 700; }
 
 /* ===== Character ranker ===== */
+/* ---------- Add row / column ---------- */
+.rank-adds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin: 1rem 0 0;
+}
 .rank-add {
   display: flex;
+  flex: 1 1 18rem;
+  max-width: 26rem;
   gap: 0.5rem;
-  margin: 1rem 0 0;
 }
 .rank-add-input {
   flex: 1;
-  max-width: 20rem;
-  padding: 0.5rem 0.75rem;
+  min-width: 0;
+  padding: 0.55rem 0.8rem;
   border: 1px solid var(--line);
   border-radius: 10px;
-  font: inherit;
   background: #fff;
   color: var(--ink);
-}
-
-.rank-col-label {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.4rem 0.4rem;
-}
-.rank-col-input {
-  flex: 1;
-  min-width: 0;
-  padding: 0.3rem 0.4rem;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: transparent;
   font: inherit;
-  font-weight: 700;
-  font-size: 0.9rem;
-  text-align: center;
-  color: var(--muted);
+  font-size: 0.92rem;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
 }
-.rank-col-input:hover { border-color: var(--line); }
-.rank-col-input:focus { outline: 2px solid var(--sun); background: #fff; color: var(--ink); }
-.rank-col-delete {
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  font-size: 1.2rem;
-  line-height: 1;
-  cursor: pointer;
-  padding: 0.1rem 0.35rem;
-  border-radius: 6px;
+.rank-add-input::placeholder { color: var(--muted); }
+.rank-add-input:focus {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
 }
-.rank-col-delete:hover { background: rgba(0, 0, 0, 0.06); color: var(--ink); }
 
+/* ---------- Toolbar + toggles ---------- */
 .rank-toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem 1rem;
   margin: 1rem 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
 }
 .rank-hint { color: var(--muted); font-size: 0.9rem; }
+.rank-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.1rem;
+}
 
-.rank-scroll { overflow-x: auto; }
+.rank-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+/* real checkbox stays in the DOM for keyboard + screen readers */
+.rank-toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 2.2rem;
+  height: 1.25rem;
+  margin: 0;
+  cursor: pointer;
+}
+.rank-switch {
+  position: relative;
+  flex: none;
+  width: 2.2rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  background: #d4d4d8;
+  transition: background-color 0.15s ease;
+}
+.rank-switch::after {
+  content: "";
+  position: absolute;
+  top: 0.15rem;
+  left: 0.15rem;
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s ease;
+}
+.rank-toggle input:checked + .rank-switch { background: var(--ink); }
+.rank-toggle input:checked + .rank-switch::after { transform: translateX(0.95rem); }
+.rank-toggle input:focus-visible + .rank-switch {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+
+/* ---------- Board ---------- */
+.rank-scroll { overflow-x: auto; padding-bottom: 0.25rem; }
 
 .rank-board {
   min-width: 720px;
@@ -1511,43 +1556,106 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
   border-radius: 14px;
   overflow: hidden;
   background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
+/* grid-template-columns is set inline by the component */
 .rank-head,
-.rank-row {
-  display: grid;
-  grid-template-columns: 4.5rem repeat(3, minmax(0, 1fr));
-}
+.rank-row { display: grid; }
+
 .rank-head {
   background: var(--paper);
   border-bottom: 1px solid var(--line);
 }
 .rank-corner { padding: 0.7rem; }
+
+/* Column header: editable name + delete button */
 .rank-col-label {
-  padding: 0.7rem 0.6rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.4rem 0.5rem;
   border-left: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 0.9rem;
+}
+.rank-col-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.35rem 0.4rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
   font-weight: 700;
   text-align: center;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
 }
+.rank-col-input:hover { border-color: var(--line); background: #fff; }
+.rank-col-input:focus { outline: 2px solid var(--sun); background: #fff; }
+.rank-empty { color: var(--muted); font-size: 0.9rem; justify-content: center; }
 
+.rank-col-delete,
+.rank-row-delete {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.rank-col-delete:hover,
+.rank-row-delete:hover { background: #fee2e2; color: #b91c1c; }
+.rank-col-delete:focus-visible,
+.rank-row-delete:focus-visible { outline: 2px solid var(--sun); }
+
+/* Rows */
 .rank-row { border-bottom: 1px solid var(--line); }
 .rank-row:last-child { border-bottom: 0; }
 
+/* background colour is set inline by the component */
 .rank-label {
-  display: grid;
-  place-items: center;
-  font-size: 1.75rem;
-  font-weight: 800;
-  color: var(--ink);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
 }
-.rank-s .rank-label { background: #fecaca; }
-.rank-a .rank-label { background: #fed7aa; }
-.rank-b .rank-label { background: #fde68a; }
-.rank-c .rank-label { background: #bbf7d0; }
-.rank-d .rank-label { background: #bfdbfe; }
+.rank-label-input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.35rem 0.2rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-align: center;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+.rank-label-input:hover { border-color: rgba(0, 0, 0, 0.25); }
+.rank-label-input:focus { outline: 2px solid var(--sun); background: #fff; }
+.rank-row-delete {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.15rem;
+  width: 1.3rem;
+  height: 1.3rem;
+  color: var(--ink);
+  opacity: 0.5;
+}
+.rank-row-delete:hover { opacity: 1; }
 
+/* ---------- Drop zones ---------- */
 .rank-drop,
 .rank-pool {
   display: flex;
@@ -1572,9 +1680,8 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
 .rank-pool.is-over { background: #fff7d6; }
 
 .rank-pool-title { margin: 1.75rem 0 0.6rem; font-size: 1.1rem; }
-.rank-empty { margin: auto; color: var(--muted); }
 
-/* Character tile */
+/* ---------- Character tile ---------- */
 .rank-tile {
   display: flex;
   flex-direction: column;
@@ -1590,6 +1697,7 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
   cursor: grab;
   user-select: none;
   -webkit-user-drag: element;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
 }
 .rank-tile:active { cursor: grabbing; }
 .rank-tile:hover { background: rgba(0, 0, 0, 0.04); }
@@ -1599,6 +1707,12 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
   background: #fff;
 }
 
+.rank-avatar-wrap {
+  position: relative;
+  display: block;
+  width: 4rem;
+  height: 4rem;
+}
 .rank-img {
   display: block;
   width: 4rem;
@@ -1626,96 +1740,39 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 600px) {
-  .rank-tile { width: 4.2rem; }
-  .rank-img { width: 3.5rem; height: 3.5rem; }
-}
-
-.rank-avatar-wrap {
-  position: relative;
-  display: block;
-  width: 4rem;
-  height: 4rem;
-}
+/* D0-D5 dropdown, bottom right of the picture */
 .rank-dupe {
   position: absolute;
-  right: -0.2rem;
-  bottom: -0.2rem;
-  padding: 0.05rem 0.3rem;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: #fff;
-  color: var(--ink);
-  font-size: 0.65rem;
-  font-weight: 800;
-  line-height: 1.3;
-  cursor: pointer;
-}
-.rank-dupe:hover { background: var(--sun); }
-.rank-dupe:focus-visible { outline: 2px solid var(--sun); outline-offset: 1px; }
-
-@media (max-width: 600px) {
-  .rank-avatar-wrap { width: 3.5rem; height: 3.5rem; }
-}
-.rank-dupe {
-  position: absolute;
-  right: -0.25rem;
-  bottom: -0.25rem;
-  padding: 0 0.1rem;
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  right: -0.3rem;
+  bottom: -0.3rem;
+  width: 2rem;
+  padding: 0.05rem 0;
+  border: 1px solid var(--ink);
+  border-radius: 7px;
   background: #fff;
   color: var(--ink);
   font: inherit;
   font-size: 0.65rem;
   font-weight: 800;
   line-height: 1.3;
+  text-align: center;
+  text-align-last: center;
   cursor: pointer;
   appearance: none;
   -webkit-appearance: none;
-  text-align: center;
-  width: 1.9rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 .rank-dupe:hover { background: var(--sun); }
 .rank-dupe:focus-visible { outline: 2px solid var(--sun); outline-offset: 1px; }
 
-.rank-label {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.25rem;
+/* ---------- Small screens ---------- */
+@media (max-width: 600px) {
+  .rank-tile { width: 4.2rem; }
+  .rank-img,
+  .rank-avatar-wrap { width: 3.5rem; height: 3.5rem; }
+  .rank-add { max-width: none; }
+  .rank-toolbar { padding: 0.6rem 0.75rem; }
 }
-.rank-label-input {
-  width: 100%;
-  min-width: 0;
-  padding: 0.3rem 0.2rem;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: transparent;
-  font: inherit;
-  font-size: 1.1rem;
-  font-weight: 800;
-  text-align: center;
-  color: var(--ink);
-}
-.rank-label-input:hover { border-color: rgba(0, 0, 0, 0.25); }
-.rank-label-input:focus { outline: 2px solid var(--sun); background: #fff; }
-.rank-row-delete {
-  position: absolute;
-  top: 0.1rem;
-  right: 0.2rem;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  opacity: 0.45;
-  font-size: 1rem;
-  line-height: 1;
-  cursor: pointer;
-  padding: 0.1rem 0.3rem;
-  border-radius: 6px;
-}
-.rank-row-delete:hover { opacity: 1; background: rgba(0, 0, 0, 0.08); }
 
 /* Divine Mountain guide. Reuses .calc-card and .calc-results from the calculator styles. */
 .guide-card { margin-bottom: 1.5rem; }
