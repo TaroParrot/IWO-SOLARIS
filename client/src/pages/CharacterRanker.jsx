@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { characters } from "../data/character.js"; // adjust path/name to your data file
 
-const TIERS = ["S", "A", "B", "C", "D"];
+const DEFAULT_ROWS = ["S", "A", "B", "C", "D"].map((t) => ({ id: t, label: t }));
+const ROW_COLORS = ["#fecaca", "#fed7aa", "#fde68a", "#bbf7d0", "#bfdbfe", "#e9d5ff", "#fbcfe8"];
 const DEFAULT_COLUMNS = [{ id: "default", label: "Default column" }];
 const EXTENSIONS = ["jpg", "png", "webp", "jpeg"];
 const STORAGE_KEY = "character-ranker-v3";
@@ -16,12 +17,13 @@ const slug = (name) =>
 
 const allNames = characters.map((c) => c.name);
 const cellId = (col, tier) => `${col}:${tier}`;
+const newRowId = () => "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const newColumnId = () =>
   "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 // Load saved columns + rankings and drop any characters that no longer exist.
 function loadState() {
-  const state = { columns: DEFAULT_COLUMNS, board: {} };
+  const state = { columns: DEFAULT_COLUMNS, rows: DEFAULT_ROWS, board: {} };
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (!saved) return state;
@@ -29,10 +31,15 @@ function loadState() {
     if (Array.isArray(saved.columns)) {
       state.columns = saved.columns.filter((c) => c && c.id && typeof c.label === "string");
     }
+    if (Array.isArray(saved.rows)) {
+      state.rows = saved.rows.filter((r) => r && r.id && typeof r.label === "string");
+    }
+    const rowIds = new Set(state.rows.map((r) => r.id));
     const legacyDupes = saved.dupes || {}; // older saves kept one global value per character
     const ids = new Set(state.columns.map((c) => c.id));
     Object.keys(saved.board || {}).forEach((id) => {
-      if (ids.has(id.split(":")[0])) {
+      const [colId, rowId] = id.split(":");
+      if (ids.has(colId) && rowIds.has(rowId)) {
         state.board[id] = saved.board[id]
           .map((e) =>
             typeof e === "string"
@@ -80,18 +87,20 @@ function Avatar({ name }) {
 export default function CharacterRanker() {
   const [initial] = useState(loadState);
   const [columns, setColumns] = useState(initial.columns);
+  const [rows, setRows] = useState(initial.rows);
   const [board, setBoard] = useState(initial.board);
   const [newName, setNewName] = useState("");
+  const [newRowName, setNewRowName] = useState("");
   const [selected, setSelected] = useState(null); // { name, from } for tap-to-move
   const [overZone, setOverZone] = useState(null);
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ columns, board }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ columns, rows, board }));
     } catch {
       /* storage unavailable, ignore */
     }
-  }, [columns, board]);
+  }, [columns, rows, board]);
 
   // ---------- column management ----------
   function addColumn() {
@@ -105,13 +114,37 @@ export default function CharacterRanker() {
   }
 
   function deleteColumn(id) {
-    const hasCharacters = TIERS.some((t) => (board[cellId(id, t)] || []).length > 0);
+    const hasCharacters = rows.some((r) => (board[cellId(id, r.id)] || []).length > 0);
     const label = columns.find((c) => c.id === id)?.label || "this column";
     if (hasCharacters && !window.confirm(`Delete "${label}" and its rankings?`)) return;
     setColumns((prev) => prev.filter((c) => c.id !== id));
     setBoard((prev) => {
       const next = { ...prev };
-      TIERS.forEach((t) => delete next[cellId(id, t)]);
+      rows.forEach((r) => delete next[cellId(id, r.id)]);
+      return next;
+    });
+    setSelected(null);
+  }
+
+  // ---------- row management ----------
+  function addRow() {
+    const label = newRowName.trim() || "Default row";
+    setRows((prev) => [...prev, { id: newRowId(), label }]);
+    setNewRowName("");
+  }
+
+  function renameRow(id, label) {
+    setRows((prev) => prev.map((r) => (r.id === id ? { ...r, label } : r)));
+  }
+
+  function deleteRow(id) {
+    const hasCharacters = columns.some((c) => (board[cellId(c.id, id)] || []).length > 0);
+    const label = rows.find((r) => r.id === id)?.label || "this row";
+    if (hasCharacters && !window.confirm(`Delete "${label}" and its rankings?`)) return;
+    setRows((prev) => prev.filter((r) => r.id !== id));
+    setBoard((prev) => {
+      const next = { ...prev };
+      columns.forEach((c) => delete next[cellId(c.id, id)]);
       return next;
     });
     setSelected(null);
@@ -146,8 +179,8 @@ export default function CharacterRanker() {
 
       // One spot per column: clear it from the target column first
       const col = to.split(":")[0];
-      TIERS.forEach((t) => {
-        const id = cellId(col, t);
+      rows.forEach((r) => {
+        const id = cellId(col, r.id);
         if (next[id]) {
           const e = next[id].find((x) => x.name === name);
           if (e && from === "pool") d = e.d; // re-dragging from the pool keeps its current D
@@ -185,8 +218,10 @@ export default function CharacterRanker() {
 
   function reset() {
     setColumns(DEFAULT_COLUMNS);
+    setRows(DEFAULT_ROWS);
     setBoard({});
     setNewName("");
+    setNewRowName("");
     setSelected(null);
   }
 
@@ -255,9 +290,9 @@ export default function CharacterRanker() {
   };
 
   const gridStyle = {
-    gridTemplateColumns: `4.5rem repeat(${Math.max(columns.length, 1)}, minmax(0, 1fr))`,
+    gridTemplateColumns: `6rem repeat(${Math.max(columns.length, 1)}, minmax(0, 1fr))`,
   };
-  const boardStyle = { minWidth: `${72 + Math.max(columns.length, 1) * 176}px` };
+  const boardStyle = { minWidth: `${96 + Math.max(columns.length, 1) * 176}px` };
 
   return (
     <div className="page page-xl">
@@ -271,7 +306,7 @@ export default function CharacterRanker() {
         <input
           className="rank-add-input"
           type="text"
-          placeholder="New column name (e.g. Speed)"
+          placeholder="New column name (e.g. Buff)"
           value={newName}
           maxLength={30}
           onChange={(e) => setNewName(e.target.value)}
@@ -282,6 +317,23 @@ export default function CharacterRanker() {
         />
         <button type="button" className="chip" onClick={addColumn}>
           Add column
+        </button>
+      </div>
+      <div className="rank-add">
+        <input
+          className="rank-add-input"
+          type="text"
+          placeholder="New row name (e.g. D5 sideline )"
+          value={newRowName}
+          maxLength={20}
+          onChange={(e) => setNewRowName(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") addRow();
+          }}
+          aria-label="New row name"
+        />
+        <button type="button" className="chip" onClick={addRow}>
+          Add row
         </button>
       </div>
 
@@ -326,17 +378,38 @@ export default function CharacterRanker() {
             )}
           </div>
 
-          {TIERS.map((t) => (
-            <div key={t} className={`rank-row rank-${t.toLowerCase()}`} style={gridStyle}>
-              <div className="rank-label">{t}</div>
+          {rows.map((r, ri) => (
+            <div key={r.id} className="rank-row" style={gridStyle}>
+              <div
+                className="rank-label"
+                style={{ background: ROW_COLORS[ri % ROW_COLORS.length] }}
+              >
+                <input
+                  className="rank-label-input"
+                  type="text"
+                  value={r.label}
+                  maxLength={20}
+                  onChange={(e) => renameRow(r.id, e.target.value)}
+                  aria-label="Row name"
+                />
+                <button
+                  type="button"
+                  className="rank-row-delete"
+                  onClick={() => deleteRow(r.id)}
+                  aria-label={`Delete row ${r.label}`}
+                  title="Delete row"
+                >
+                  ×
+                </button>
+              </div>
               {columns.map((c) => {
-                const id = cellId(c.id, t);
+                const id = cellId(c.id, r.id);
                 return (
                   <div
                     key={id}
                     className={`rank-drop${overZone === id ? " is-over" : ""}`}
                     role="group"
-                    aria-label={`${c.label || "Untitled"}, tier ${t}`}
+                    aria-label={`${c.label || "Untitled"}, row ${r.label || "Untitled"}`}
                     {...zoneProps(id)}
                   >
                     {(board[id] || []).map((e) => tile(e.name, id, e.d))}

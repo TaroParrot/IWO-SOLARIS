@@ -1679,6 +1679,44 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
 .rank-dupe:hover { background: var(--sun); }
 .rank-dupe:focus-visible { outline: 2px solid var(--sun); outline-offset: 1px; }
 
+.rank-label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+}
+.rank-label-input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.3rem 0.2rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-align: center;
+  color: var(--ink);
+}
+.rank-label-input:hover { border-color: rgba(0, 0, 0, 0.25); }
+.rank-label-input:focus { outline: 2px solid var(--sun); background: #fff; }
+.rank-row-delete {
+  position: absolute;
+  top: 0.1rem;
+  right: 0.2rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  opacity: 0.45;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0.1rem 0.3rem;
+  border-radius: 6px;
+}
+.rank-row-delete:hover { opacity: 1; background: rgba(0, 0, 0, 0.08); }
+
 /* Divine Mountain guide. Reuses .calc-card and .calc-results from the calculator styles. */
 .guide-card { margin-bottom: 1.5rem; }
 .guide-card p { margin: 0 0 1rem; line-height: 1.6; }
