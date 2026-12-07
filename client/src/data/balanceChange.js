@@ -1,4 +1,3 @@
-
 // Game update history data.
 // Edit this file to change what the balanceChange page shows.
 // Each update contains a date and one or more sections.
@@ -270,6 +269,29 @@ export const balanceChange = [
         "Lobbies will form when players press “Start Search”, rather than having everyone start together at a fixed UTC time.",
         "This will let players begin the competition when it suits them, on equal terms with the other players in their lobby.",
         "The matchmaking change is still in development and will arrive in a future update.",
+      ]),
+    ],
+  },
+  {
+    id: "2026-12-07",
+    date: "December 7, 2026",
+    sections: [
+      section("Mythic Girl Duplicates — Bug Fix", [
+        "Fixed an issue that prevented players from purchasing duplicates of the Mythic girl in the event.",
+      ]),
+      section("Divine Trial — Progression & Rewards", [
+        "Altar upgrades: Costs are increasing, but will remain below the values from before the mode's rework.",
+        "Ranking rewards: Significantly increased to reflect the change from three events per week to one.",
+        "Paid event pass: Rewards are increasing.",
+        "Girl recruitment costs: Rare girls will cost less, Epic prices will stay the same, and Legendary and Mythic girls will cost more.",
+        "Runes: The number awarded during runs is increasing.",
+      ]),
+      section("Stronger Enemies at Higher Stages", [
+        "Enemy stats will scale much more sharply as you progress. Compared with the current balance:",
+        "Stage 25: Enemy stats stay the same.",
+        "Stage 100: Enemy stats are 6.4 times as high.",
+        "Stage 500: Enemy stats are 1,871 times as high.",
+        "The goal is to make runs more dynamic and less time-consuming, with a steeper challenge at higher stages.",
       ]),
     ],
   },
