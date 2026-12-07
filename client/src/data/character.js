@@ -143,7 +143,7 @@ export const characters = [
     "Increase enemy damage taken", null,
     "heal on dodge"),
   
-    legendary("Ikiyt", null, "20s",
+    legendary("Iklyt", null, "20s",
     "% Hp as AoE dmg", "Def", null,
     "Increase max health by 33% for 33s", null,
     "50% guild damage"),
