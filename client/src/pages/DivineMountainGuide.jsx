@@ -1,3 +1,4 @@
+
 // Hammer farming guide for the Divine Mountain page.
 // Edit the data below to change what the guide shows.
 
@@ -11,14 +12,27 @@ const INTRO = [
 const PROGRESSION_NOTE =
   "Your Anvil level decides your farming strategy more than your character level does. Both item rarity and character level limit the damage you can get from a single piece of gear, but Anvil level is the bigger factor.";
 
-const PROGRESSION = ["Auto Skill Farm", "Basic Attack Farm", "Mighty Conqueror Attack Farm"];
+const PROGRESSION = [
+  "Auto Skill Farm",
+  "Basic Attack Farm",
+  "Mighty Conqueror Attack Farm",
+];
 
 const BENCHMARKS = [
-  { anvil: "Level 1 - 10", methods: ["Auto Skill Farm", "Manual Skill Farm"] },
-  { anvil: "Level 11 - 14", methods: ["Basic Attack Farm", "Manual Skill Farm"] },
+  {
+    anvil: "Level 1 - 10",
+    methods: ["Auto Skill Farm", "Manual Skill Farm"],
+  },
+  {
+    anvil: "Level 11 - 14",
+    methods: ["Basic Attack Farm", "Manual Skill Farm"],
+  },
   {
     anvil: "Level 15 & above",
-    methods: ["Mighty Conqueror Attack Farm (requires a gem to reset class)", "Basic Attack Farm"],
+    methods: [
+      "Mighty Conqueror Attack Farm (requires a gem to reset class)",
+      "Basic Attack Farm",
+    ],
   },
 ];
 
@@ -38,7 +52,8 @@ const METHODS = [
       ["Stage", "One shot wave + boss 1-3 shots you, depending on spell sync frequency"],
       ["Hammer rate", "400 - 900 (unstable)"],
     ],
-    note: "This strategy is not optimal when other hammer strategies are available. Because it relies on auto spell casting, there is downtime: you can't one shot the wave the instant it shows up, and you sometimes die to the wave. Spells can also sync up and one shot the boss, although this is quite infrequent with the right characters (farmed the same stage for 2h+).",
+    note:
+      "This strategy is not optimal when other hammer strategies are available. Because it relies on auto spell casting, there is downtime: you can't one shot the wave the instant it shows up, and you sometimes die to the wave. Spells can also sync up and one shot the boss, although this is quite infrequent with the right characters (farmed the same stage for 2h+).",
   },
   {
     id: "manual-skill",
@@ -53,7 +68,8 @@ const METHODS = [
       ["Stage", "One shot wave + boss 1 shots you"],
       ["Hammer rate", "900 - 1400"],
     ],
-    note: "This strategy works with many different characters, but the most efficient spell cycle found so far uses Jessie, Lily, Clarissa and the Mage class.",
+    note:
+      "This strategy works with many different characters, but the most efficient spell cycle found so far uses Jessie, Lily, Clarissa and the Mage class.",
     stepsTitle: "Spell cycle",
     steps: [
       "Start with Jessie's Rain of Fire.",
@@ -61,23 +77,32 @@ const METHODS = [
       "Right after activating Lily's ability, click Fireball to precast it.",
       "For the final wave, use Clarissa.",
     ],
-    warning: "Be careful not to kill the boss by accident. This cycle always works for Astral Arena.",
+    warning: [
+      "Be careful not to kill the boss by accident.",,
+    ],
   },
   {
     id: "basic-attack",
     title: "Basic Attack Farm",
-    badge: "Anvil 10 - 11",
+    badge: "Anvil 10 - 11 (recommended)",
     summary:
       "Removes spells altogether and relies only on your characters' basic attacks. It is the first farm where gear is a guaranteed requirement.",
     stats: [
       ["Character", "None"],
-      ["Anvil", "10 - 11"],
-      ["Gear", "Enough ATK to 1 shot mobs with auto attack (usually above 40k damage). Unlocking Legendary gear is recommended before attempting this farm."],
+      ["Anvil", "10 - 11 (recommended)"],
+      [
+        "Gear",
+        "Enough ATK to 1 shot mobs with auto attack. Unlocking Epic and Legendary gear is recommended before attempting this farm.",
+      ],
       ["Stage", "One shot wave + boss 1 shots you"],
       ["Hammer rate", "700 - 900"],
     ],
-    note: "This is where class diversity helps. You could use the Mage class to get the stats to one shot mobs, or the Archer class for the attack speed to kill waves faster.",
-    warning: "Don't stack too much ATK SPD or you will one shot the boss. Get the damage needed to one shot mobs before getting any ATK SPD. ALSO DO NOT GET ANY EVASION, HP. OR DEFENSE STAT OR THESE COULD RUIN YOUR RUN",
+    note:
+      "This is where class diversity helps. You could use the Mage class to get the stats to one shot mobs, or the Archer class for the attack speed to kill waves faster.",
+    warning: [
+      "AVOID ANY EVASION, HP, OR DEFENSE STAT OR THESE COULD RUIN YOUR RUN.",
+      "Don't stack too much ATK SPD or you will one shot the boss. Get the damage needed to one shot mobs before getting any ATK SPD.",
+    ],
   },
   {
     id: "mighty-conqueror",
@@ -86,14 +111,17 @@ const METHODS = [
     summary:
       "Builds on the basic attack farm and brings the splash damage of Mighty Conqueror into play.",
     stats: [
-      ["Character", "None (depend on boss buff character could be used)"],
-      ["Gear", "Mythic level item required (5x archer farm damage required)"],
+      ["Character", "None (depending on boss, buff character could be used)"],
+      ["Gear", "Mythic level item required (Requires 5x archer farm's damage)"],
       ["Anvil", "15+"],
       ["Stage", "One shot wave + boss 1 shots you"],
-      ["Hammer rate", "1400+ (seen rates of 1700/h)"],
+      ["Hammer rate", "1000+ (seen rates of 1750+/h. Source: MioAsuna go pester him about hammer farm)"],
     ],
-    note: "Similar to the basic attack farm, make sure not to get more ATK SPD before reaching the damage threshold.",
-    warning: "Don't stack too much ATK SPD or you will one shot the boss. Get the damage needed to one shot mobs before getting any ATK SPD. ALSO DO NOT GET ANY EVASION, HP. OR DEFENSE STAT OR THESE COULD RUIN YOUR RUN",
+    note:
+      "Similar to the basic attack farm, make sure not to get more ATK SPD before reaching the damage threshold.",
+    warning: [
+      "AVOID ANY EVASION, HP, OR DEFENSE STAT OR THESE COULD RUIN YOUR RUN.",
+    ],
   },
 ];
 
@@ -111,33 +139,52 @@ function StatList({ stats }) {
 }
 
 function MethodCard({ method }) {
+  // Supports both a single warning string and multiple warnings.
+  const warnings = method.warning
+    ? Array.isArray(method.warning)
+      ? method.warning
+      : [method.warning]
+    : [];
+
   return (
     <article className="calc-card guide-card" id={method.id}>
       <h2>
         {method.title}
         <span className="guide-badge">{method.badge}</span>
       </h2>
+
       <p>{method.summary}</p>
+
       <StatList stats={method.stats} />
+
       {method.steps && (
         <>
           <h3 className="guide-subhead">{method.stepsTitle}</h3>
           <ol className="guide-steps">
-            {method.steps.map((step) => (
-              <li key={step}>{step}</li>
+            {method.steps.map((step, index) => (
+              <li key={index}>{step}</li>
             ))}
           </ol>
         </>
       )}
+
       {method.note && (
         <p className="guide-callout">
           <strong>Note:</strong> {method.note}
         </p>
       )}
-      {method.warning && (
-        <p className="guide-callout guide-callout-warn">
-          <strong>Warning:</strong> {method.warning}
-        </p>
+
+      {warnings.length > 0 && (
+        <div className="guide-warnings">
+          {warnings.map((warning, index) => (
+            <p
+              className="guide-callout guide-callout-warn"
+              key={index}
+            >
+              <strong>Warning:</strong> {warning}
+            </p>
+          ))}
+        </div>
       )}
     </article>
   );
@@ -151,29 +198,37 @@ export default function DivineMountainGuide() {
 
       <section className="calc-card guide-card">
         <h2>What is hammer farming?</h2>
-        {INTRO.map((text) => (
-          <p key={text}>{text}</p>
+        {INTRO.map((text, index) => (
+          <p key={index}>{text}</p>
         ))}
       </section>
 
       <section className="calc-card guide-card">
         <h2>General progression</h2>
         <p>{PROGRESSION_NOTE}</p>
+
         <ol className="guide-path" aria-label="Farm progression">
           {PROGRESSION.map((name) => (
             <li key={name}>{name}</li>
           ))}
         </ol>
 
-        <h3 className="guide-subhead">Farm progression by Anvil level</h3>
+        <h3 className="guide-subhead">
+          Farm progression by Anvil level
+        </h3>
+
         <dl className="calc-results">
           {BENCHMARKS.map((row) => (
-            <div key={row.anvil} className="calc-result guide-benchmark">
+            <div
+              key={row.anvil}
+              className="calc-result guide-benchmark"
+            >
               <dt>{row.anvil}</dt>
               <dd>{row.methods.join(" / ")}</dd>
             </div>
           ))}
         </dl>
+
         <p className="guide-callout">{STAGE_TIP}</p>
       </section>
 

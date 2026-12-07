@@ -142,6 +142,11 @@ export const characters = [
     "% heal", "Def", null,
     "Increase enemy damage taken", null,
     "heal on dodge"),
+  
+    legendary("Ikiyt", null, "20s",
+    "% Hp as AoE dmg", "Def", null,
+    "Increase max health by 33% for 33s", null,
+    "50% guild damage"),
 
 
   // ---------- Epic Characters ----------
@@ -171,7 +176,7 @@ export const characters = [
     "Debuff enemy Atk", null, "HP"),
 
   epic("Viscosa", "Slime Regeneration", "20s",
-    "% Health for ?s", "HP", null,
+    "Boost % Health for ?s", "HP", null,
     "Heal %max health", null, "HP"),
 
 

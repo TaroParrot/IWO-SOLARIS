@@ -1670,6 +1670,7 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
 .guide-steps li::marker { color: var(--muted); font-weight: 700; }
 
 /* callouts */
+/* callouts */
 .guide-callout {
   margin: 0 0 1rem;
   padding: 0.75rem 1rem;
@@ -1677,14 +1678,26 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
   border-radius: 0 10px 10px 0;
   background: color-mix(in srgb, var(--line) 35%, #fff);
   font-size: 0.93rem;
+  line-height: 1.6;
 }
+
+.guide-callout:last-child {
+  margin-bottom: 0;
+}
+
 .guide-callout-warn {
   border-left-color: #c2410c;
   background: #fff4ec;
 }
 
-@media (max-width: 480px) {
-  .guide-stat { grid-template-columns: 1fr; gap: 0.15rem; }
-  .guide-benchmark { flex-direction: column; gap: 0.2rem; }
-  .guide-benchmark dd { max-width: 100%; text-align: left; }
+/* multiple warnings */
+.guide-warnings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.guide-warnings .guide-callout {
+  margin-bottom: 0;
 }
