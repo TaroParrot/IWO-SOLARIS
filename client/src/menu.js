@@ -10,6 +10,7 @@ export const menu = [
       { label: "Character", path: "general/character" },
       { label: "Economy", path: "general/economy" },
       { label: "Skill Tree", path: "general/economy" },
+      { label: "Damage Calculator", path: "general/damage-calculator" },
     ],
   },
   {

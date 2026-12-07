@@ -1631,6 +1631,54 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
   .rank-img { width: 3.5rem; height: 3.5rem; }
 }
 
+.rank-avatar-wrap {
+  position: relative;
+  display: block;
+  width: 4rem;
+  height: 4rem;
+}
+.rank-dupe {
+  position: absolute;
+  right: -0.2rem;
+  bottom: -0.2rem;
+  padding: 0.05rem 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.65rem;
+  font-weight: 800;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.rank-dupe:hover { background: var(--sun); }
+.rank-dupe:focus-visible { outline: 2px solid var(--sun); outline-offset: 1px; }
+
+@media (max-width: 600px) {
+  .rank-avatar-wrap { width: 3.5rem; height: 3.5rem; }
+}
+.rank-dupe {
+  position: absolute;
+  right: -0.25rem;
+  bottom: -0.25rem;
+  padding: 0 0.1rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.65rem;
+  font-weight: 800;
+  line-height: 1.3;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  text-align: center;
+  width: 1.9rem;
+}
+.rank-dupe:hover { background: var(--sun); }
+.rank-dupe:focus-visible { outline: 2px solid var(--sun); outline-offset: 1px; }
+
 /* Divine Mountain guide. Reuses .calc-card and .calc-results from the calculator styles. */
 .guide-card { margin-bottom: 1.5rem; }
 .guide-card p { margin: 0 0 1rem; line-height: 1.6; }
@@ -1750,3 +1798,33 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
 .guide-warnings .guide-callout {
   margin-bottom: 0;
 }
+
+/* Damage calculator tables. Reuses .calc-card / .calc-field from the calculator styles. */
+.dmg-table-wrap { overflow-x: auto; margin-bottom: 0.75rem; }
+
+.dmg-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.dmg-table th,
+.dmg-table td { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.dmg-table thead th { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+.dmg-table tbody th { font-weight: 600; text-align: left; }
+.dmg-table thead th:first-child { text-align: left; }
+.dmg-table tr:last-child th,
+.dmg-table tr:last-child td { border-bottom: 0; }
+.dmg-table .dmg-left { max-width: 14rem; text-align: left; white-space: normal; color: var(--muted); }
+
+.dmg-table td input:not([type="checkbox"]) {
+  width: 4.5rem;
+  padding: 0.35rem 0.5rem;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  text-align: right;
+}
+.dmg-table td input:not([type="checkbox"]):focus {
+  border-color: var(--ink);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sun) 45%, transparent);
+}
+.dmg-table input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--ink); cursor: pointer; }

@@ -5,6 +5,7 @@ const TIERS = ["S", "A", "B", "C", "D"];
 const DEFAULT_COLUMNS = [{ id: "default", label: "Default column" }];
 const EXTENSIONS = ["jpg", "png", "webp", "jpeg"];
 const STORAGE_KEY = "character-ranker-v3";
+const MAX_DUPES = 5;
 
 const slug = (name) =>
   name
@@ -28,10 +29,21 @@ function loadState() {
     if (Array.isArray(saved.columns)) {
       state.columns = saved.columns.filter((c) => c && c.id && typeof c.label === "string");
     }
+    const legacyDupes = saved.dupes || {}; // older saves kept one global value per character
     const ids = new Set(state.columns.map((c) => c.id));
     Object.keys(saved.board || {}).forEach((id) => {
       if (ids.has(id.split(":")[0])) {
-        state.board[id] = saved.board[id].filter((n) => valid.has(n));
+        state.board[id] = saved.board[id]
+          .map((e) =>
+            typeof e === "string"
+              ? { name: e, d: legacyDupes[e] }
+              : { name: e && e.name, d: e && e.d }
+          )
+          .filter((e) => valid.has(e.name))
+          .map((e) => ({
+            name: e.name,
+            d: Number.isInteger(e.d) && e.d >= 0 && e.d <= MAX_DUPES ? e.d : 0,
+          }));
       }
     });
   } catch {
@@ -105,6 +117,16 @@ export default function CharacterRanker() {
     setSelected(null);
   }
 
+  // ---------- dupes (D0-D5) ----------
+  // Each placement has its own D value, so the same character can be D0 in one
+  // column and D1 in another.
+  function setDupe(zone, name, d) {
+    setBoard((prev) => ({
+      ...prev,
+      [zone]: (prev[zone] || []).map((e) => (e.name === name ? { ...e, d } : e)),
+    }));
+  }
+
   // ---------- moving characters ----------
   // Move a character from one zone to another ("pool" or "col:tier").
   // A character can sit in each column once, so the pool keeps everyone and
@@ -114,8 +136,11 @@ export default function CharacterRanker() {
       const next = {};
       Object.keys(prev).forEach((id) => (next[id] = [...prev[id]]));
 
+      let d = 0; // moving between cells keeps the D value
       if (from && from !== "pool" && next[from]) {
-        next[from] = next[from].filter((n) => n !== name);
+        const e = next[from].find((x) => x.name === name);
+        if (e) d = e.d;
+        next[from] = next[from].filter((x) => x.name !== name);
       }
       if (to === "pool") return next; // dropping on the pool removes it from the cell
 
@@ -123,14 +148,18 @@ export default function CharacterRanker() {
       const col = to.split(":")[0];
       TIERS.forEach((t) => {
         const id = cellId(col, t);
-        if (next[id]) next[id] = next[id].filter((n) => n !== name);
+        if (next[id]) {
+          const e = next[id].find((x) => x.name === name);
+          if (e && from === "pool") d = e.d; // re-dragging from the pool keeps its current D
+          next[id] = next[id].filter((x) => x.name !== name);
+        }
       });
 
       if (!next[to]) next[to] = [];
       const list = next[to];
-      const at = beforeName ? list.indexOf(beforeName) : -1;
-      if (at === -1) list.push(name);
-      else list.splice(at, 0, name);
+      const at = beforeName ? list.findIndex((x) => x.name === beforeName) : -1;
+      if (at === -1) list.push({ name, d });
+      else list.splice(at, 0, { name, d });
       return next;
     });
   }
@@ -171,12 +200,13 @@ export default function CharacterRanker() {
     onClick: () => handleZoneClick(zone),
   });
 
-  const tile = (name, zone) => {
+  const tile = (name, zone, d = 0) => {
     const isSelected = selected && selected.name === name && selected.from === zone;
     return (
-      <button
+      <div
         key={name}
-        type="button"
+        role="button"
+        tabIndex={0}
         className="rank-tile"
         aria-pressed={!!isSelected}
         title={name}
@@ -191,10 +221,36 @@ export default function CharacterRanker() {
           e.stopPropagation();
           setSelected(isSelected ? null : { name, from: zone });
         }}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return; // ignore keys meant for the dropdown
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setSelected(isSelected ? null : { name, from: zone });
+          }
+        }}
       >
-        <Avatar name={name} />
+        <span className="rank-avatar-wrap">
+          <Avatar name={name} />
+          {zone !== "pool" && (
+            <select
+              className="rank-dupe"
+              value={d}
+              title="Dupes (0-5)"
+              aria-label={`${name} dupes`}
+              onChange={(e) => setDupe(zone, name, Number(e.target.value))}
+              onClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => e.stopPropagation()}
+            >
+              {Array.from({ length: MAX_DUPES + 1 }, (_, i) => (
+                <option key={i} value={i}>
+                  D{i}
+                </option>
+              ))}
+            </select>
+          )}
+        </span>
         <span className="rank-tile-name">{name}</span>
-      </button>
+      </div>
     );
   };
 
@@ -283,7 +339,7 @@ export default function CharacterRanker() {
                     aria-label={`${c.label || "Untitled"}, tier ${t}`}
                     {...zoneProps(id)}
                   >
-                    {(board[id] || []).map((n) => tile(n, id))}
+                    {(board[id] || []).map((e) => tile(e.name, id, e.d))}
                   </div>
                 );
               })}

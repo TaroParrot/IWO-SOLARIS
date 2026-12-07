@@ -18,10 +18,12 @@ import DivineMountainCalculator from "./pages/DivineMountainCalculator.jsx";
 import EventAnvil from "./pages/EventAnvil.jsx";
 import NecromancerGuide from "./pages/NecromancerGuide.jsx";
 import CharacterRanker from "./pages/CharacterRanker.jsx";
+import DamageCalculator from "./pages/DamageCalculator.jsx";
 
 // Pages that have real content. Everything else shows a placeholder.
 const pages = {
   "general/class": <ClassPage />,
+  "general/damage-calculator": <DamageCalculator />,
   "general/past-schedule": <PastSchedule />,
   "general/balance-change": <BalanceChange />,
   "general/character": <Character />,
