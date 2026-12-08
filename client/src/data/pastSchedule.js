@@ -16,6 +16,7 @@ export const schedule = [
       { date: "Sept 25 - Oct 15", start: "2026-09-25", character: "Ophelia" },
       { date: "Oct 16 - Nov 9", start: "2026-10-16", character: "Ruby" },
       { date: "Nov 10 - Dec 6", start: "2026-11-10", character: "Hitoru" },
+      { date: "Dec7 - Jan 3", start: "2026-12-7", character: "Iklyt" },
     ],
   },
   {
