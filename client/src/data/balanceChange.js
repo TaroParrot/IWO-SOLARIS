@@ -295,4 +295,32 @@ export const balanceChange = [
       ]),
     ],
   },
+    {
+    id: "2026-12-09",
+    date: "December 9, 2026",
+    sections: [
+      section("New Equipment Rarities", [
+        "The Anvil's equipment pool is expanding from 10 rarities to 15, giving you more room to improve your gear.",
+        "Lower upgrade costs.",
+        "Shorter upgrade waiting times.",
+        "Lower costs to speed up upgrades.",
+      ]),
+      section("Village — New Buildings & Rebalance", [
+        "Four new buildings: Hospital, Observatory, Hotel, and Ramen Shop.",
+        "Income progression, upgrade costs, and the income multipliers awarded at building level milestones have been reviewed.",
+        "The goal is to make every building more valuable, with a more even contribution to your village's income.",
+        "This rebalance isn't intended to significantly increase or decrease your village's overall earnings.",
+      ]),
+      section("Event Matchmaking — Adjustment", [
+        "Previously, matchmaking relied on a single stat: Sakuya's Power. That didn't always reflect how competitive an account could be in ranked events.",
+        "The new formula primarily considers your heroine collection. A larger, stronger collection carries more weight when forming groups, helping match you with more comparable opponents.",
+      ]),
+      section("Guild Boss Changes", [
+        "Starting at difficulty 21, Guild Boss modifiers have been adjusted to make matchups more balanced across different builds.",
+        "Previously, 7 out of 10 bosses had either 90% evasion or an 80% Attack Speed reduction, putting a particularly heavy burden on auto-attack builds. The revised modifiers offer more variety and a fairer balance between playstyles.",
+        "Guild bosses now deal slightly more damage.",
+        "Percentage-based damage against the dragon is planned for an upcoming patch.",
+      ]),
+    ],
+  },
 ];
