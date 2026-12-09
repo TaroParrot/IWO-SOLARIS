@@ -1,4 +1,3 @@
-
 import { characters } from "../data/character.js";
 import CharacterCell from "../components/CharacterCell.jsx";
 
@@ -27,6 +26,8 @@ export default function Character() {
             <tr>
               <th>Character</th>
               <th>Tier</th>
+              <th>Element</th>
+              <th>Class</th>
               <th>Ability</th>
               <th>Cooldown</th>
               <th>D0</th>
@@ -57,11 +58,37 @@ export default function Character() {
                   </span>
                 </td>
 
+                {/* Character Element */}
+                <td>
+                  {character.element ? (
+                    <span
+                      className={`element-badge element-${character.element.toLowerCase()}`}
+                    >
+                      {character.element}
+                    </span>
+                  ) : (
+                    "—"
+                  )}
+                </td>
+
+                {/* Character Class */}
+                <td>
+                  {character.charClass ? (
+                    <span
+                      className={`class-badge class-${character.charClass.toLowerCase()}`}
+                    >
+                      {character.charClass}
+                    </span>
+                  ) : (
+                    "—"
+                  )}
+                </td>
+
                 {/* Ability Information */}
                 <td>{character.ability ?? "—"}</td>
                 <td>{character.cd ?? "—"}</td>
 
-                {/* Character Upgrades */}
+                {/* Character Upgrades (D0 = base value) */}
                 <td>{character.d0 ?? "—"}</td>
                 <td>{character.d1 ?? "—"}</td>
                 <td>{character.d2 ?? "—"}</td>
