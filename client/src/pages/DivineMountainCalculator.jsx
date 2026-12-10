@@ -26,6 +26,23 @@ function Field({ label, hint, value, onChange }) {
   );
 }
 
+function SelectField({ label, hint, value, onChange, options }) {
+  const id = useId();
+  return (
+    <div className="calc-field">
+      <label htmlFor={id}>{label}</label>
+      <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+        {options.map((opt) => (
+          <option key={opt.value} value={opt.value}>
+            {opt.label}
+          </option>
+        ))}
+      </select>
+      {hint && <span className="calc-hint">{hint}</span>}
+    </div>
+  );
+}
+
 function Results({ rows }) {
   return (
     <dl className="calc-results">
@@ -51,6 +68,22 @@ export default function DivineMountainCalculator() {
   const levels = useMemo(() => eventAnvilData(), []);
   const topLevel = levels[levels.length - 1].level;
 
+  // Map each unique tier (in order of appearance) to its first anvil level
+  const tierOptions = useMemo(() => {
+    const seen = new Map();
+    for (const row of levels) {
+      if (row.tier && !seen.has(row.tier)) {
+        seen.set(row.tier, row.level);
+      }
+    }
+    return Array.from(seen, ([tier, firstLevel]) => ({
+      tier,
+      firstLevel,
+      value: tier,
+      label: `${tier} (Level ${firstLevel})`,
+    }));
+  }, [levels]);
+
   // Starting values are the examples from your sheet. Change them freely.
   const [rate, setRate] = useState({
     start: "3664",
@@ -61,7 +94,12 @@ export default function DivineMountainCalculator() {
     endTime: "3:00 PM",
   });
   const [max, setMax] = useState({ goldPerSec: "5ae", currentGold: "0", currentLevel: "0", days: "4" });
-  const [want, setWant] = useState({ level: "24", eventDays: "5.5" });
+  const [want, setWant] = useState({
+    mode: "level", // "level" or "tier"
+    level: "24",
+    tier: tierOptions[0]?.tier ?? "",
+    eventDays: "5.5",
+  });
   const [hammer, setHammer] = useState({ hammers: "70000", current: "123", desired: "215" });
 
   const clampLevel = (text) => {
@@ -70,6 +108,16 @@ export default function DivineMountainCalculator() {
   };
   const currentLevel = clampLevel(max.currentLevel);
   const tierOf = (level) => levels.find((r) => r.level === level)?.tier;
+
+  // Resolve target level for Anvil Desired Calculation from either direct level input or selected tier
+  const desiredTargetLevel = useMemo(() => {
+    if (want.mode === "tier") {
+      const match = tierOptions.find((t) => t.tier === want.tier);
+      return match ? match.firstLevel : null;
+    }
+    return clampLevel(want.level);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [want.mode, want.level, want.tier, tierOptions, topLevel]);
 
   const rateResult = useMemo(() => {
     const start = parseNumber(rate.start);
@@ -125,12 +173,10 @@ export default function DivineMountainCalculator() {
   }, [maxResult, max.days, currentLevel, levels]);
 
   const wantResult = useMemo(() => {
-    const desired = clampLevel(want.level);
     const eventDays = parseNumber(want.eventDays);
-    if ([desired, eventDays, currentLevel].includes(null)) return null;
-    return desiredAnvil({ levels, currentLevel, desired, eventDays });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [want, currentLevel, levels]);
+    if ([desiredTargetLevel, eventDays, currentLevel].includes(null)) return null;
+    return desiredAnvil({ levels, currentLevel, desired: desiredTargetLevel, eventDays });
+  }, [desiredTargetLevel, want.eventDays, currentLevel, levels]);
 
   const maxGemPlan = useMemo(
     () =>
@@ -141,12 +187,10 @@ export default function DivineMountainCalculator() {
   );
 
   const wantGemPlan = useMemo(() => {
-    const desired = clampLevel(want.level);
-    return wantResult && desired != null
-      ? gemLevels({ levels, fromLevel: currentLevel, upToLevel: desired, deficitMin: wantResult.deficitMin })
+    return wantResult && desiredTargetLevel != null
+      ? gemLevels({ levels, fromLevel: currentLevel, upToLevel: desiredTargetLevel, deficitMin: wantResult.deficitMin })
       : null;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wantResult, want.level, currentLevel, levels]);
+  }, [wantResult, desiredTargetLevel, currentLevel, levels]);
 
   const hammerResult = useMemo(() => {
     const hammers = parseNumber(hammer.hammers);
@@ -223,10 +267,42 @@ export default function DivineMountainCalculator() {
 
           <section className="calc-card">
             <h2>Anvil Desired Calculation</h2>
-            <Field label="Anvil Desired" hint={`0 to ${topLevel}`} {...bind(want, setWant, "level")} />
+            <div className="calc-toggle" role="radiogroup" aria-label="Desired target mode">
+              <label>
+                <input
+                  type="radio"
+                  name="want-mode"
+                  checked={want.mode === "level"}
+                  onChange={() => setWant({ ...want, mode: "level" })}
+                />
+                <span>By level</span>
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="want-mode"
+                  checked={want.mode === "tier"}
+                  onChange={() => setWant({ ...want, mode: "tier" })}
+                />
+                <span>By tier</span>
+              </label>
+            </div>
+            {want.mode === "level" ? (
+              <Field label="Anvil Desired" hint={`0 to ${topLevel}`} {...bind(want, setWant, "level")} />
+            ) : (
+              <SelectField
+                label="Tier Desired"
+                hint="Uses the first anvil level of the selected tier"
+                options={tierOptions}
+                {...bind(want, setWant, "tier")}
+              />
+            )}
             <Field label="Event Length (days)" {...bind(want, setWant, "eventDays")} />
             <Results
               rows={[
+                ...(want.mode === "tier"
+                  ? [["First Anvil Level", desiredTargetLevel != null ? formatNumber(desiredTargetLevel) : null]]
+                  : []),
                 ["Gold Required", w && formatGold(w.goldRequired)],
                 ["Time Required (Min)", w && formatNumber(w.timeRequired)],
                 ["Time Deficit (min)", w && formatNumber(w.deficitMin)],
