@@ -1449,6 +1449,56 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
   max-width: 65%;
 }
 
+/* ---- Bigger Max Anvil card: paste at the bottom of your CSS file ----
+   (replaces the previous version of this snippet) */
+
+/* Wide screens: side columns keep a normal card width, middle column is wide.
+   Anvil Calculation + Anvil Desired stack on the left, Max Anvil is the big
+   card in the middle, Level Calculation is on the right. */
+@media (min-width: 1000px) {
+  .calc-grid-feature {
+    grid-template-columns: 1fr 1.7fr 1fr;
+  }
+}
+
+/* Roomier card with larger text */
+.calc-card-lg {
+  padding: 1.9rem 2.1rem 1.6rem;
+  border-width: 2px;
+  border-color: var(--sun);
+  box-shadow: 0 6px 20px rgba(18, 32, 58, 0.08);
+}
+.calc-card-lg h2 {
+  font-size: 1.45rem;
+  margin-bottom: 1.6rem;
+}
+.calc-card-lg .calc-field label { font-size: 1rem; }
+.calc-card-lg .calc-field input {
+  padding: 0.8rem 1rem;
+  font-size: 1.05rem;
+}
+.calc-card-lg .calc-results { padding: 0.5rem 1.3rem; }
+.calc-card-lg .calc-result { padding: 0.8rem 0; }
+.calc-card-lg .calc-result dt { font-size: 1rem; }
+.calc-card-lg .calc-result dd {
+  font-size: 1.15rem;
+  max-width: 65%;
+}
+
+/* ---- Use the full screen width for the calculator page ----
+   The default .page / .page-xl width is what keeps everything in a narrow
+   strip in the middle of the screen. This overrides it for this page only. */
+.page.page-xl:has(.calc-grid-feature) {
+  width: 100%;
+  max-width: min(96vw, 2000px);
+}
+
+@media (min-width: 1000px) {
+  .calc-grid-feature {
+    gap: 2rem;
+  }
+}
+
 /* Necromancer class guide: paste at the bottom of index.css */
 
 .cg { max-width: 820px; }
