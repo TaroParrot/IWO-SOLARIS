@@ -220,8 +220,8 @@ export default function DivineMountainCalculator() {
         </section>
 
         {/* ---------- Max Anvil + Anvil Desired ---------- */}
-        <div className="calc-col">
-          <section className="calc-card">
+        <div className="calc-col calc-col-wide">
+          <section className="calc-card calc-card-lg">
             <h2>Max Anvil Calculation</h2>
             <Field label="Gold/S" hint={GOLD_HINT} {...bind(max, setMax, "goldPerSec")} />
             <Field label="Current Gold" hint={GOLD_HINT} {...bind(max, setMax, "currentGold")} />

@@ -1413,6 +1413,39 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
   .calc-toggle span { transition: none; }
 }
 
+/* ---- Bigger Max Anvil card: paste at the bottom of your CSS file ---- */
+
+/* Give the middle column more room on wide screens */
+@media (min-width: 1000px) {
+  .calc-grid:has(.calc-col-wide) {
+    grid-template-columns: 1fr 1.7fr 1fr;
+  }
+}
+
+/* Roomier card with larger text */
+.calc-card-lg {
+  padding: 1.9rem 2.1rem 1.6rem;
+  border-width: 2px;
+  border-color: var(--sun);
+  box-shadow: 0 6px 20px rgba(18, 32, 58, 0.08);
+}
+.calc-card-lg h2 {
+  font-size: 1.45rem;
+  margin-bottom: 1.6rem;
+}
+.calc-card-lg .calc-field label { font-size: 1rem; }
+.calc-card-lg .calc-field input {
+  padding: 0.8rem 1rem;
+  font-size: 1.05rem;
+}
+.calc-card-lg .calc-results { padding: 0.5rem 1.3rem; }
+.calc-card-lg .calc-result { padding: 0.8rem 0; }
+.calc-card-lg .calc-result dt { font-size: 1rem; }
+.calc-card-lg .calc-result dd {
+  font-size: 1.15rem;
+  max-width: 65%;
+}
+
 /* Necromancer class guide: paste at the bottom of index.css */
 
 .cg { max-width: 820px; }
