@@ -572,7 +572,7 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
   border-color: rgba(255, 107, 107, 0.35);
 }
 
-/* Event Anvil page: paste at the bottom of index.css */
+/* Event Anvil page
 
 /* Let this page use the full width (the default .page is only 640px) */
 .page:has(.table-container) {
@@ -717,6 +717,51 @@ body {
 a { color: inherit; text-decoration: none; }
 
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* ---- Tier colors ---- */
+
+/* Default (used if a tier is missing below) */
+.table-container tbody tr {
+  --tier-color: #8a94a6;
+  --tier-text: #fff;
+}
+
+.table-container tbody tr[data-tier="Common"]    { --tier-color: #8a94a6; }
+.table-container tbody tr[data-tier="Uncommon"]  { --tier-color: #2e9e57; }
+.table-container tbody tr[data-tier="Rare"]      { --tier-color: #2f7de1; }
+.table-container tbody tr[data-tier="Epic"]      { --tier-color: #8e44d6; }
+.table-container tbody tr[data-tier="Legendary"] { --tier-color: #f28c1b; }
+.table-container tbody tr[data-tier="Mythical"]  { --tier-color: #d9363e; }
+.table-container tbody tr[data-tier="Holy"]      { --tier-color: #e6c229; --tier-text: #12203a; }
+.table-container tbody tr[data-tier="Divine"]    { --tier-color: #1bb5c8; }
+.table-container tbody tr[data-tier="Eternal"]   { --tier-color: #d6409f; }
+.table-container tbody tr[data-tier="Ancient"]   { --tier-color: #8b5e3c; }
+.table-container tbody tr[data-tier="Celestial"] { --tier-color: #5b6cf0; }
+.table-container tbody tr[data-tier="Ascended"]  { --tier-color: #7ac70c; --tier-text: #12203a; }
+.table-container tbody tr[data-tier="Timeless"]  { --tier-color: #12203a; }
+.table-container tbody tr[data-tier="Infinite"]  {
+  --tier-color: linear-gradient(90deg, #f4b223, #d6409f, #5b6cf0);
+}
+
+/* Colored pill in the Tier column */
+.tier-badge {
+  display: inline-block;
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  background: var(--tier-color);
+  color: var(--tier-text);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* Colored stripe on the pinned Level column */
+.table-container tbody tr td:first-child {
+  box-shadow: inset 5px 0 0 var(--tier-stripe, var(--tier-color));
+}
+.table-container tbody tr[data-tier="Infinite"] {
+  --tier-stripe: #d6409f;
+}
 
 /* Navbar */
 .navbar {

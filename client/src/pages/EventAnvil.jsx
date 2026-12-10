@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { eventAnvilData } from "../data/eventAnvil";
 
@@ -7,12 +6,20 @@ export default function EventAnvil() {
 
   const tiers = [
     "All",
+    "Common",
+    "Uncommon",
+    "Rare",
     "Epic",
     "Legendary",
-    "Mythic",
-    "Divine",
+    "Mythical",
     "Holy",
+    "Divine",
     "Eternal",
+    "Ancient",
+    "Celestial",
+    "Ascended",
+    "Timeless",
+    "Infinite",
   ];
 
   const data = eventAnvilData(
@@ -47,25 +54,25 @@ export default function EventAnvil() {
               <th>Cost (Gold)</th>
               <th>Cost (Formatted)</th>
               <th>Time (Mins)</th>
-              <th>Total Time</th>
-              <th>Gems</th>
-              <th>Min Skipped / Gem</th>
-              <th>Gem Value Ranking</th>
+              <th>Total Time (Mins)</th>
+              <th>Skip Gems</th>
+              <th>Total Gems</th>
             </tr>
           </thead>
 
           <tbody>
             {data.map((item) => (
-              <tr key={item.level}>
+              <tr key={item.level} data-tier={item.tier}>
                 <td>{item.level}</td>
-                <td>{item.tier}</td>
+                <td>
+                  <span className="tier-badge">{item.tier}</span>
+                </td>
                 <td>{item.cost}</td>
                 <td>{item.costFormatted}</td>
                 <td>{item.time.toLocaleString()}</td>
                 <td>{item.totalTime.toLocaleString()}</td>
-                <td>{item.gems}</td>
-                <td>{item.minSkippedPerGem.toFixed(4)}</td>
-                <td>{item.gemValueRanking}</td>
+                <td>{item.gems.toLocaleString()}</td>
+                <td>{item.totalGems.toLocaleString()}</td>
               </tr>
             ))}
           </tbody>
