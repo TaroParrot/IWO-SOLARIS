@@ -82,7 +82,7 @@ export const characters = [
     "75% Single target DOT per sec for 5s",
     null, null, null, null, null),
 
-  legendary("Kamila", "Darkness", "Adventure", "Night Thirst", "16s",
+  legendary("Camila", "Darkness", "Adventure", "Night Thirst", "16s",
     "400% Single target damage", "Atk", null,
     "600% Single target damage\nHeal 15% max HP", null,
     "+2% auto-attack lifesteal"),
