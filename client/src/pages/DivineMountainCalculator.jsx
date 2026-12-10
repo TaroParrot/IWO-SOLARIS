@@ -109,13 +109,16 @@ export default function DivineMountainCalculator() {
   const currentLevel = clampLevel(max.currentLevel);
   const tierOf = (level) => levels.find((r) => r.level === level)?.tier;
 
-  // Resolve target level for Anvil Desired Calculation from either direct level input or selected tier
+  // Resolve target level for Anvil Desired Calculation.
+  // Because row N holds the cost/time to upgrade from N -> N+1, reaching a target
+  // level (e.g. 23) requires calculating up through target - 1 (e.g. 22).
   const desiredTargetLevel = useMemo(() => {
-    if (want.mode === "tier") {
-      const match = tierOptions.find((t) => t.tier === want.tier);
-      return match ? match.firstLevel : null;
-    }
-    return clampLevel(want.level);
+    const rawTarget =
+      want.mode === "tier"
+        ? (tierOptions.find((t) => t.tier === want.tier)?.firstLevel ?? null)
+        : clampLevel(want.level);
+
+    return rawTarget != null ? Math.max(0, rawTarget - 1) : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [want.mode, want.level, want.tier, tierOptions, topLevel]);
 
@@ -211,6 +214,9 @@ export default function DivineMountainCalculator() {
   const w = wantResult;
   const h = hammerResult;
 
+  const selectedTierFirstLevel =
+    want.mode === "tier" ? (tierOptions.find((t) => t.tier === want.tier)?.firstLevel ?? null) : null;
+
   return (
     <div className="page page-xl">
       <h1>Divine Mountain Calculator</h1>
@@ -301,7 +307,7 @@ export default function DivineMountainCalculator() {
             <Results
               rows={[
                 ...(want.mode === "tier"
-                  ? [["First Anvil Level", desiredTargetLevel != null ? formatNumber(desiredTargetLevel) : null]]
+                  ? [["First Anvil Level", selectedTierFirstLevel != null ? formatNumber(selectedTierFirstLevel) : null]]
                   : []),
                 ["Gold Required", w && formatGold(w.goldRequired)],
                 ["Time Required (Min)", w && formatNumber(w.timeRequired)],
