@@ -89,6 +89,41 @@ export default function DivineMountainCalculator() {
     return maxAnvil({ levels, goldPerSec, currentGold, currentLevel, days });
   }, [max, currentLevel, levels]);
 
+  // Highest level reachable with NO gems: walk up from the current level and
+  // stop as soon as the next upgrade would exceed the gold we have or the
+  // time we have left.
+  const noGemResult = useMemo(() => {
+    if (!maxResult) return null;
+    const days = parseNumber(max.days);
+    if (days == null) return null;
+    const availableMin = days * 24 * 60;
+    const availableGold = Number(maxResult.totalGold);
+
+    let gold = 0;
+    let time = 0;
+    let highest = currentLevel;
+    let limitedBy = "Max level";
+
+    for (const row of levels) {
+      if (row.level <= currentLevel) continue;
+      const nextGold = gold + Number(row.cost);
+      const nextTime = time + row.time;
+      if (nextGold > availableGold) {
+        limitedBy = "Gold";
+        break;
+      }
+      if (nextTime > availableMin) {
+        limitedBy = "Time";
+        break;
+      }
+      gold = nextGold;
+      time = nextTime;
+      highest = row.level;
+    }
+
+    return { highest, gold, time, limitedBy };
+  }, [maxResult, max.days, currentLevel, levels]);
+
   const wantResult = useMemo(() => {
     const desired = clampLevel(want.level);
     const eventDays = parseNumber(want.eventDays);
@@ -128,6 +163,7 @@ export default function DivineMountainCalculator() {
 
   const r = rateResult;
   const m = maxResult;
+  const n = noGemResult;
   const w = wantResult;
   const h = hammerResult;
 
@@ -195,6 +231,13 @@ export default function DivineMountainCalculator() {
               rows={[
                 ["Total Gold Available", m && formatGold(m.totalGold)],
                 ["Highest Anvil Tier", m && `${m.highest}${tierOf(m.highest) ? ` (${tierOf(m.highest)})` : ""}`],
+                [
+                  "Max Anvil (No Gems)",
+                  n && `${n.highest}${tierOf(n.highest) ? ` (${tierOf(n.highest)})` : ""}`,
+                ],
+                ["No Gems: Limited By", n && n.limitedBy],
+                ["No Gems: Gold Required", n && formatGold(n.gold)],
+                ["No Gems: Time Required (Min)", n && formatNumber(n.time)],
                 ["Time Require (Min)", m && formatNumber(m.timeRequired)],
                 ["Time Require (Days)", m && formatNumber(m.timeRequiredDays)],
                 ["Time Deficit (hour)", m && formatNumber(m.deficitHours)],
