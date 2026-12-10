@@ -109,16 +109,13 @@ export default function DivineMountainCalculator() {
   const currentLevel = clampLevel(max.currentLevel);
   const tierOf = (level) => levels.find((r) => r.level === level)?.tier;
 
-  // Resolve target level for Anvil Desired Calculation.
-  // Because row N holds the cost/time to upgrade from N -> N+1, reaching a target
-  // level (e.g. 23) requires calculating up through target - 1 (e.g. 22).
+  // Resolve target level for Anvil Desired Calculation from either direct level input or selected tier
   const desiredTargetLevel = useMemo(() => {
-    const rawTarget =
-      want.mode === "tier"
-        ? (tierOptions.find((t) => t.tier === want.tier)?.firstLevel ?? null)
-        : clampLevel(want.level);
-
-    return rawTarget != null ? Math.max(0, rawTarget - 1) : null;
+    if (want.mode === "tier") {
+      const match = tierOptions.find((t) => t.tier === want.tier);
+      return match ? match.firstLevel : null;
+    }
+    return clampLevel(want.level);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [want.mode, want.level, want.tier, tierOptions, topLevel]);
 
@@ -142,7 +139,7 @@ export default function DivineMountainCalculator() {
 
   // Highest level reachable with NO gems: walk up from the current level and
   // stop as soon as the next upgrade would exceed the gold we have or the
-  // time we have left.
+  // time we have left. Row N upgrades from N to N + 1.
   const noGemResult = useMemo(() => {
     if (!maxResult) return null;
     const days = parseNumber(max.days);
@@ -156,7 +153,7 @@ export default function DivineMountainCalculator() {
     let limitedBy = "Max level";
 
     for (const row of levels) {
-      if (row.level <= currentLevel) continue;
+      if (row.level < currentLevel) continue;
       const nextGold = gold + Number(row.cost);
       const nextTime = time + row.time;
       if (nextGold > availableGold) {
@@ -169,7 +166,7 @@ export default function DivineMountainCalculator() {
       }
       gold = nextGold;
       time = nextTime;
-      highest = row.level;
+      highest = row.level + 1;
     }
 
     return { highest, gold, time, limitedBy };
@@ -213,9 +210,6 @@ export default function DivineMountainCalculator() {
   const n = noGemResult;
   const w = wantResult;
   const h = hammerResult;
-
-  const selectedTierFirstLevel =
-    want.mode === "tier" ? (tierOptions.find((t) => t.tier === want.tier)?.firstLevel ?? null) : null;
 
   return (
     <div className="page page-xl">
@@ -307,7 +301,7 @@ export default function DivineMountainCalculator() {
             <Results
               rows={[
                 ...(want.mode === "tier"
-                  ? [["First Anvil Level", selectedTierFirstLevel != null ? formatNumber(selectedTierFirstLevel) : null]]
+                  ? [["First Anvil Level", desiredTargetLevel != null ? formatNumber(desiredTargetLevel) : null]]
                   : []),
                 ["Gold Required", w && formatGold(w.goldRequired)],
                 ["Time Required (Min)", w && formatNumber(w.timeRequired)],

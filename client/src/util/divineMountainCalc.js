@@ -94,7 +94,9 @@ export function minutesBetween(startText, endText) {
 // ---------- anvil levels (uses eventAnvilData rows) ----------
 
 const costOf = (row) => Number(row.cost);
-const between = (levels, from, to) => levels.filter((r) => r.level > from && r.level <= to);
+// Row N holds the upgrade from level N to N + 1, so reaching `to` from `from`
+// uses rows with level in [from, to).
+const between = (levels, from, to) => levels.filter((r) => r.level >= from && r.level < to);
 const total = (rows, getValue) => rows.reduce((sum, r) => sum + getValue(r), 0);
 
 // Skip the best-value levels first (most minutes per gem) until the deficit is covered.
@@ -120,10 +122,10 @@ export function maxAnvil({ levels, goldPerSec, currentGold, currentLevel, days }
   let spent = 0;
   let highest = currentLevel;
   for (const row of sorted) {
-    if (row.level <= currentLevel) continue;
+    if (row.level < currentLevel) continue;
     spent += costOf(row);
     if (spent > totalGold) break;
-    highest = row.level;
+    highest = row.level + 1;
   }
 
   const rows = between(sorted, currentLevel, highest);
@@ -157,9 +159,9 @@ export function desiredAnvil({ levels, currentLevel, desired, eventDays }) {
 // ---------- which levels to gem ----------
 
 /**
- * Cheapest set of levels (by gems) whose combined time covers the deficit.
- * Considers only levels in (fromLevel, upToLevel], each used at most once.
- * Returns { status: "none" | "short" | "ok", levels: number[], gems: number }
+- Cheapest set of levels (by gems) whose combined time covers the deficit.
+- Considers only levels in [fromLevel, upToLevel), each used at most once.
+- Returns { status: "none" | "short" | "ok", levels: number[], gems: number }
  */
 export function gemLevels({ levels, fromLevel = 0, upToLevel, deficitMin }) {
   const target = Math.ceil(Math.round(deficitMin * 1e4) / 1e4);
