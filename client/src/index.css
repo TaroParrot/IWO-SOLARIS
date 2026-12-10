@@ -1413,11 +1413,14 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
   .calc-toggle span { transition: none; }
 }
 
-/* ---- Bigger Max Anvil card: paste at the bottom of your CSS file ---- */
+/* ---- Bigger Max Anvil card: paste at the bottom of your CSS file ----
+   (replaces the previous version of this snippet) */
 
-/* Give the middle column more room on wide screens */
+/* Wide screens: side columns keep a normal card width, middle column is wide.
+   Anvil Calculation + Anvil Desired stack on the left, Max Anvil is the big
+   card in the middle, Level Calculation is on the right. */
 @media (min-width: 1000px) {
-  .calc-grid:has(.calc-col-wide) {
+  .calc-grid-feature {
     grid-template-columns: 1fr 1.7fr 1fr;
   }
 }

@@ -172,78 +172,51 @@ export default function DivineMountainCalculator() {
       <h1>Divine Mountain Calculator</h1>
       <p className="dash-sub">Fill in the white boxes. Results update as you type.</p>
 
-      <div className="calc-grid">
-        {/* ---------- Anvil Calculation ---------- */}
-        <section className="calc-card">
-          <h2>Anvil Calculation</h2>
-          <Field label="Starting Hammer" {...bind(rate, setRate, "start")} />
-          <Field label="Ending Hammer" {...bind(rate, setRate, "end")} />
-          <div className="calc-toggle" role="radiogroup" aria-label="Time input">
-            <label>
-              <input
-                type="radio"
-                name="rate-mode"
-                checked={rate.mode === "elapse"}
-                onChange={() => setRate({ ...rate, mode: "elapse" })}
-              />
-              <span>Time elapsed</span>
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="rate-mode"
-                checked={rate.mode === "times"}
-                onChange={() => setRate({ ...rate, mode: "times" })}
-              />
-              <span>Start and end time</span>
-            </label>
-          </div>
-          {rate.mode === "elapse" ? (
-            <Field label="Time Elapse (min)" {...bind(rate, setRate, "minutes")} />
-          ) : (
-            <>
-              <Field label="Start Time" hint="e.g. 2:30 PM or 14:30" {...bind(rate, setRate, "startTime")} />
-              <Field
-                label="End Time"
-                hint="If earlier than start, counts as the next day"
-                {...bind(rate, setRate, "endTime")}
-              />
-            </>
-          )}
-          <Results
-            rows={[
-              ...(rate.mode === "times" ? [["Time Elapsed (min)", r && formatNumber(r.minutes)]] : []),
-              ["Hammer Per Minute", r && formatNumber(r.perMin, 4)],
-              ["Hammer Per Hour", r && formatNumber(r.perHour)],
-            ]}
-          />
-        </section>
-
-        {/* ---------- Max Anvil + Anvil Desired ---------- */}
-        <div className="calc-col calc-col-wide">
-          <section className="calc-card calc-card-lg">
-            <h2>Max Anvil Calculation</h2>
-            <Field label="Gold/S" hint={GOLD_HINT} {...bind(max, setMax, "goldPerSec")} />
-            <Field label="Current Gold" hint={GOLD_HINT} {...bind(max, setMax, "currentGold")} />
-            <Field label="Current Anvil Level" hint={`0 to ${topLevel}`} {...bind(max, setMax, "currentLevel")} />
-            <Field label="Days Remaining" {...bind(max, setMax, "days")} />
+      <div className="calc-grid calc-grid-feature">
+        {/* ---------- Left column: Anvil + Anvil Desired ---------- */}
+        <div className="calc-col">
+          {/* Anvil Calculation */}
+          <section className="calc-card">
+            <h2>Anvil Calculation</h2>
+            <Field label="Starting Hammer" {...bind(rate, setRate, "start")} />
+            <Field label="Ending Hammer" {...bind(rate, setRate, "end")} />
+            <div className="calc-toggle" role="radiogroup" aria-label="Time input">
+              <label>
+                <input
+                  type="radio"
+                  name="rate-mode"
+                  checked={rate.mode === "elapse"}
+                  onChange={() => setRate({ ...rate, mode: "elapse" })}
+                />
+                <span>Time elapsed</span>
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="rate-mode"
+                  checked={rate.mode === "times"}
+                  onChange={() => setRate({ ...rate, mode: "times" })}
+                />
+                <span>Start and end time</span>
+              </label>
+            </div>
+            {rate.mode === "elapse" ? (
+              <Field label="Time Elapse (min)" {...bind(rate, setRate, "minutes")} />
+            ) : (
+              <>
+                <Field label="Start Time" hint="e.g. 2:30 PM or 14:30" {...bind(rate, setRate, "startTime")} />
+                <Field
+                  label="End Time"
+                  hint="If earlier than start, counts as the next day"
+                  {...bind(rate, setRate, "endTime")}
+                />
+              </>
+            )}
             <Results
               rows={[
-                ["Total Gold Available", m && formatGold(m.totalGold)],
-                ["Highest Anvil Tier", m && `${m.highest}${tierOf(m.highest) ? ` (${tierOf(m.highest)})` : ""}`],
-                [
-                  "Max Anvil (No Gems)",
-                  n && `${n.highest}${tierOf(n.highest) ? ` (${tierOf(n.highest)})` : ""}`,
-                ],
-                ["No Gems: Limited By", n && n.limitedBy],
-                ["No Gems: Gold Required", n && formatGold(n.gold)],
-                ["No Gems: Time Required (Min)", n && formatNumber(n.time)],
-                ["Time Require (Min)", m && formatNumber(m.timeRequired)],
-                ["Time Require (Days)", m && formatNumber(m.timeRequiredDays)],
-                ["Time Deficit (hour)", m && formatNumber(m.deficitHours)],
-                ["Time Deficit (min)", m && formatNumber(m.deficitMin)],
-                ["Gem Required", m && formatNumber(m.gems)],
-                ["Which Levels to Gem", formatGemLevels(maxGemPlan)],
+                ...(rate.mode === "times" ? [["Time Elapsed (min)", r && formatNumber(r.minutes)]] : []),
+                ["Hammer Per Minute", r && formatNumber(r.perMin, 4)],
+                ["Hammer Per Hour", r && formatNumber(r.perHour)],
               ]}
             />
           </section>
@@ -263,6 +236,34 @@ export default function DivineMountainCalculator() {
             />
           </section>
         </div>
+
+        {/* ---------- Middle: Max Anvil (the big card) ---------- */}
+        <section className="calc-card calc-card-lg">
+          <h2>Max Anvil Calculation</h2>
+          <Field label="Gold/S" hint={GOLD_HINT} {...bind(max, setMax, "goldPerSec")} />
+          <Field label="Current Gold" hint={GOLD_HINT} {...bind(max, setMax, "currentGold")} />
+          <Field label="Current Anvil Level" hint={`0 to ${topLevel}`} {...bind(max, setMax, "currentLevel")} />
+          <Field label="Days Remaining" {...bind(max, setMax, "days")} />
+          <Results
+            rows={[
+              ["Total Gold Available", m && formatGold(m.totalGold)],
+              ["Highest Anvil Tier", m && `${m.highest}${tierOf(m.highest) ? ` (${tierOf(m.highest)})` : ""}`],
+              [
+                "Max Anvil (No Gems)",
+                n && `${n.highest}${tierOf(n.highest) ? ` (${tierOf(n.highest)})` : ""}`,
+              ],
+              ["No Gems: Limited By", n && n.limitedBy],
+              ["No Gems: Gold Required", n && formatGold(n.gold)],
+              ["No Gems: Time Required (Min)", n && formatNumber(n.time)],
+              ["Time Require (Min)", m && formatNumber(m.timeRequired)],
+              ["Time Require (Days)", m && formatNumber(m.timeRequiredDays)],
+              ["Time Deficit (hour)", m && formatNumber(m.deficitHours)],
+              ["Time Deficit (min)", m && formatNumber(m.deficitMin)],
+              ["Gem Required", m && formatNumber(m.gems)],
+              ["Which Levels to Gem", formatGemLevels(maxGemPlan)],
+            ]}
+          />
+        </section>
 
         {/* ---------- Level Calculation ---------- */}
         <section className="calc-card">
