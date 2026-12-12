@@ -44,7 +44,7 @@ export const menu = [
     label: "Resources",
     children:[
       {label: "Event Anvil Resources", path: "resources/event-anvil-resources"},
-      {label: "Resources 2", path: "resources/resources-2"},
+      {label: "Expedition Anvil Resources", path: "resources/expedition-anvil-resources"},
       {label: "Resources 3", path: "resources/resources-3"},
       {label: "Resources 4", path: "resources/resources-4"},
     ],

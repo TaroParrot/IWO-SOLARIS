@@ -19,6 +19,8 @@ import EventAnvil from "./pages/EventAnvil.jsx";
 import NecromancerGuide from "./pages/NecromancerGuide.jsx";
 import CharacterRanker from "./pages/CharacterRanker.jsx";
 import DamageCalculator from "./pages/DamageCalculator.jsx";
+import ExpeditionAnvil from "./pages/ExpeditionAnvil.jsx";
+
 
 // Pages that have real content. Everything else shows a placeholder.
 const pages = {
@@ -33,6 +35,7 @@ const pages = {
   "resources/event-anvil-resources" : <EventAnvil/>,
   "class-guide/necromancer-guide" : <NecromancerGuide/>,
   "other/character-ranker" : <CharacterRanker/>,
+  "resources/expedition-anvil-resources" : <ExpeditionAnvil/>,
 };
 
 function Protected({ children }) {
