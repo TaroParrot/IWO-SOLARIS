@@ -3,7 +3,6 @@ import { characters } from "../data/character.js";
 import { classGroups, trees } from "../data/classSkills";
 import { MAX_LEVEL, scalingByName, skillValue } from "../data/skillScaling.js";
 import { formatNumber, parseNumber } from "../util/divineMountainCalc.js";
-import "./DamageCalculator.css";
 
 const MAX_COMPANIONS = 8;
 const TIERS = ["Mythic", "Legendary", "Epic", "Rare"];
