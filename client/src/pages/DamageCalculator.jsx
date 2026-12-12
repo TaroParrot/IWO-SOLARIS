@@ -3,6 +3,7 @@ import { characters } from "../data/character.js";
 import { classGroups, trees } from "../data/classSkills";
 import { MAX_LEVEL, scalingByName, skillValue } from "../data/skillScaling.js";
 import { formatNumber, parseNumber } from "../util/divineMountainCalc.js";
+import "./DamageCalculator.css";
 
 const MAX_COMPANIONS = 8;
 const TIERS = ["Mythic", "Legendary", "Epic", "Rare"];
@@ -105,8 +106,8 @@ const START = [
 const groupOf = (name) => classGroups.find((g) => g.name === name);
 
 /**
- * ASSUMPTION: placeholder hit formula. Replace with your real one.
- * Returns { min, max, avg }. min = no crit, max = crit, avg = crit-chance weighted.
+- ASSUMPTION: placeholder hit formula. Replace with your real one.
+- Returns { min, max, avg }. min = no crit, max = crit, avg = crit-chance weighted.
  */
 function skillHit({ damage, skillPct, skillDamage, pureSkill, critChance, critDamage }) {
   const base = damage * (skillPct / 100) * (1 + skillDamage) + pureSkill;
@@ -118,7 +119,7 @@ function skillHit({ damage, skillPct, skillDamage, pureSkill, critChance, critDa
 function Field({ label, value, onChange }) {
   const id = useId();
   return (
-    <div className="calc-field">
+    <div className="calc-field dmg-stat-field">
       <label htmlFor={id}>{label}</label>
       <input id={id} value={value} onChange={(e) => onChange(e.target.value)} autoComplete="off" />
     </div>
@@ -215,109 +216,123 @@ export default function DamageCalculator() {
       <h1>Damage Calculator</h1>
       <p className="dash-sub">Fill in your stats. Results update as you type.</p>
 
-      <div className="calc-grid">
-        {/* ---------- Character ---------- */}
-        <section className="calc-card">
-          <h2>Character</h2>
-          <SelectField label="Class" value={cls} onChange={chooseClass}>
-            {trees.map((tree) => (
-              <optgroup key={tree} label={tree}>
-                {classGroups
-                  .filter((g) => g.tree === tree)
-                  .map((g) => (
-                    <option key={g.name} value={g.name}>{g.name}</option>
-                  ))}
-              </optgroup>
-            ))}
-          </SelectField>
-          <SelectField label="Level" value={String(classRow.level)} onChange={(v) => setLevel(Number(v))}>
-            {levels.map((l) => (
-              <option key={l} value={l}>{l}</option>
-            ))}
-          </SelectField>
-
-          <dl className="calc-results">
-            {[
-              ["Skill", classRow.skill],
-              ["Cooldown", classRow.cooldown],
-              ["Damage", classRow.damage],
-              ["Buff", classRow.buff],
-              ["Heal", classRow.heal],
-              ["Passives", classRow.passive?.join(", ")],
-            ].map(([label, value]) => (
-              <div key={label} className="calc-result">
-                <dt>{label}</dt>
-                <dd>{orDash(value)}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <h3>Companions ({comps.length}/{MAX_COMPANIONS})</h3>
-          <div className="dmg-table-wrap">
-            <table className="dmg-table">
-              <thead>
-                <tr>
-                  <th>Companion</th>
-                  <th>Level (1-{MAX_LEVEL})</th>
-                  <th>Skill value</th>
-                  <th><span className="sr-only">Remove</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {comps.map((c) => (
-                  <tr key={c.name}>
-                    <th scope="row">{c.name}</th>
-                    <td>
-                      <input
-                        type="number"
-                        min={1}
-                        max={MAX_LEVEL}
-                        aria-label={`${c.name} level`}
-                        value={c.level}
-                        onChange={(e) => updateComp(c.name, { level: e.target.value })}
-                        onBlur={() => updateComp(c.name, { level: clampLevel(c.level) })}
-                      />
-                    </td>
-                    <td className="dmg-left">{rowByName[c.name].valueText}</td>
-                    <td><button type="button" className="dmg-remove" aria-label={`Remove ${c.name}`} onClick={() => removeComp(c.name)}>&times;</button></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <SelectField
-            label={comps.length >= MAX_COMPANIONS ? "Companion limit reached" : "Add companion"}
-            value=""
-            onChange={addComp}
-          >
-            <option value="" disabled={comps.length >= MAX_COMPANIONS}>
-              {comps.length >= MAX_COMPANIONS ? "Remove one to add another" : "Choose a companion..."}
-            </option>
-            {comps.length < MAX_COMPANIONS &&
-              TIERS.map((tier) => {
-                const list = available.filter((c) => c.tier === tier);
-                return list.length > 0 ? (
-                  <optgroup key={tier} label={tier}>
-                    {list.map((c) => (
-                      <option key={c.name} value={c.name}>{c.name}</option>
+      <section className="calc-card calc-card-lg dmg-shell">
+        {/* Row 1: Character | Companion | Compact Your Stats */}
+        <div className="dmg-row dmg-row-top">
+          <div className="calc-card">
+            <h2>Character</h2>
+            <SelectField label="Class" value={cls} onChange={chooseClass}>
+              {trees.map((tree) => (
+                <optgroup key={tree} label={tree}>
+                  {classGroups
+                    .filter((g) => g.tree === tree)
+                    .map((g) => (
+                      <option key={g.name} value={g.name}>{g.name}</option>
                     ))}
-                  </optgroup>
-                ) : null;
-              })}
-          </SelectField>
-        </section>
+                </optgroup>
+              ))}
+            </SelectField>
+            <SelectField label="Level" value={String(classRow.level)} onChange={(v) => setLevel(Number(v))}>
+              {levels.map((l) => (
+                <option key={l} value={l}>{l}</option>
+              ))}
+            </SelectField>
 
-        {/* ---------- Your stats ---------- */}
-        <section className="calc-card">
-          <h2>Your Stats</h2>
-          {STATS.map(([key, label]) => (
-            <Field key={key} label={label} value={stats[key]} onChange={(v) => setStat(key, v)} />
-          ))}
-        </section>
+            <dl className="calc-results">
+              {[
+                ["Skill", classRow.skill],
+                ["Cooldown", classRow.cooldown],
+                ["Damage", classRow.damage],
+                ["Buff", classRow.buff],
+                ["Heal", classRow.heal],
+                ["Passives", classRow.passive?.join(", ")],
+              ].map(([label, value]) => (
+                <div key={label} className="calc-result">
+                  <dt>{label}</dt>
+                  <dd>{orDash(value)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
 
-        {/* ---------- Results ---------- */}
-        <div className="calc-col">
-          <section className="calc-card">
+          <div className="calc-card">
+            <h2>Companion ({comps.length}/{MAX_COMPANIONS})</h2>
+            <div className="dmg-table-wrap">
+              <table className="dmg-table">
+                <thead>
+                  <tr>
+                    <th>Companion</th>
+                    <th>Level (1-{MAX_LEVEL})</th>
+                    <th>Skill value</th>
+                    <th><span className="sr-only">Remove</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {comps.map((c) => (
+                    <tr key={c.name}>
+                      <th scope="row">{c.name}</th>
+                      <td>
+                        <input
+                          type="number"
+                          min={1}
+                          max={MAX_LEVEL}
+                          aria-label={`${c.name} level`}
+                          value={c.level}
+                          onChange={(e) => updateComp(c.name, { level: e.target.value })}
+                          onBlur={() => updateComp(c.name, { level: clampLevel(c.level) })}
+                        />
+                      </td>
+                      <td className="dmg-left">{rowByName[c.name].valueText}</td>
+                      <td>
+                        <button
+                          type="button"
+                          className="dmg-remove"
+                          aria-label={`Remove ${c.name}`}
+                          onClick={() => removeComp(c.name)}
+                        >
+                          &times;
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <SelectField
+              label={comps.length >= MAX_COMPANIONS ? "Companion limit reached" : "Add companion"}
+              value=""
+              onChange={addComp}
+            >
+              <option value="" disabled={comps.length >= MAX_COMPANIONS}>
+                {comps.length >= MAX_COMPANIONS ? "Remove one to add another" : "Choose a companion..."}
+              </option>
+              {comps.length < MAX_COMPANIONS &&
+                TIERS.map((tier) => {
+                  const list = available.filter((c) => c.tier === tier);
+                  return list.length > 0 ? (
+                    <optgroup key={tier} label={tier}>
+                      {list.map((c) => (
+                        <option key={c.name} value={c.name}>{c.name}</option>
+                      ))}
+                    </optgroup>
+                  ) : null;
+                })}
+            </SelectField>
+          </div>
+
+          <aside className="calc-card dmg-stat-card" aria-label="Your Stats">
+            <h2>Your Stats</h2>
+            <div className="dmg-stat-grid">
+              {STATS.map(([key, label]) => (
+                <Field key={key} label={label} value={stats[key]} onChange={(v) => setStat(key, v)} />
+              ))}
+            </div>
+          </aside>
+        </div>
+
+        {/* Row 2: Companion Skill Damage | Buffs Toggle */}
+        <div className="dmg-row dmg-row-bottom">
+          <div className="calc-card">
             <h2>Companion Skill Damage</h2>
             <p className="calc-hint">
               Single target, buffs applied when toggled. Damage-per-second skills count their full duration.
@@ -341,9 +356,9 @@ export default function DamageCalculator() {
                 </tbody>
               </table>
             </div>
-          </section>
+          </div>
 
-          <section className="calc-card">
+          <div className="calc-card">
             <h2>Buffs</h2>
             <Field label="Duration buff" value={durationBonus} onChange={setDurationBonus} />
             <div className="dmg-table-wrap">
@@ -373,9 +388,9 @@ export default function DamageCalculator() {
                 </tbody>
               </table>
             </div>
-          </section>
+          </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }
