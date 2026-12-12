@@ -2074,7 +2074,6 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
 }
 
 /* Damage calculator tables. Reuses .calc-card / .calc-field from the calculator styles. */
-/* Damage calculator tables. Reuses .calc-card / .calc-field from the calculator styles. */
 /* Full-width container and card layout */
 .page.page-xl,
 .page.page-xl:has(.calc-grid),
@@ -2130,14 +2129,14 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
   margin-bottom: 0;
 }
 
-/* Row 1: Character | Companion */
+/* Row 1: Character | Companion | Your Stats */
 .dmg-row-top {
   grid-template-columns: minmax(0, 1fr);
 }
 
 @media (min-width: 1100px) {
   .dmg-row-top {
-    grid-template-columns: minmax(16rem, 0.75fr) minmax(0, 1.75fr);
+    grid-template-columns: minmax(15rem, 0.75fr) minmax(0, 1.6fr) minmax(19rem, 0.85fr);
   }
 }
 
@@ -2467,4 +2466,31 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
   outline: none;
   border-color: var(--ink);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--sun) 45%, transparent);
+}
+
+/* Your Stats card: scrolls inside itself so the other cards stay compact */
+.dmg-stat-card {
+  padding: 0.95rem 1rem;
+}
+
+.dmg-stat-card h2 {
+  margin-top: 0;
+  margin-bottom: 0.4rem;
+  font-size: 1.05rem;
+}
+
+.dmg-stat-wrap {
+  max-height: 34rem;
+  overflow-y: auto;
+}
+
+.dmg-stat-wrap .dmg-table td input {
+  width: 5.5rem;
+}
+
+/* A stat changed by a toggled buff */
+.dmg-table td.dmg-buffed {
+  background: color-mix(in srgb, #1d6b43 10%, #fff);
+  color: #1d6b43;
+  font-weight: 700;
 }

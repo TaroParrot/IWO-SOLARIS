@@ -9,12 +9,7 @@ const MAX_COMPANIONS = 8;
 const TIERS = ["Mythic", "Legendary", "Epic", "Rare"];
 const DESTINY_LEVELS = [0, 1, 2, 3, 4, 5];
 
-// For now the Companion Skill Damage card shows the same table as Buffs.
-// Set to false to bring back the Min / Max / Avg damage table.
-const DAMAGE_MIRRORS_BUFFS = true;
-
 // [key, label, default, kind]  kind: "pct" accepts 10 or 10%
-// The stats are no longer shown on the page; these are the fixed values the math uses.
 const STATS = [
   ["health", "Health", "1920", "num"],
   ["damage", "Damage", "479", "num"],
@@ -39,7 +34,6 @@ const STATS = [
   ["splashDamage", "Splash Damage", "5", "num"],
   ["splashRadius", "Splash Radius", "0", "num"],
 ];
-const KIND = Object.fromEntries(STATS.map(([key, , , kind]) => [key, kind]));
 
 // What each skill unit means. flat = a plain number, not a percentage.
 const UNITS = {
@@ -79,10 +73,14 @@ const fmtValue = (unit, v) => {
   return `${formatNumber(v, 1)}${u.flat ? "" : "%"} ${u.label}`;
 };
 
-// Fixed stat values (numbers), parsed once.
-const STAT_VALUES = Object.fromEntries(
-  STATS.map(([key, , def, kind]) => [key, kind === "pct" ? pct(def) : num(def)])
-);
+// Typed stats (strings) -> numbers. "pct" stats become fractions (10% -> 0.1).
+const parseStats = (typed) =>
+  Object.fromEntries(
+    STATS.map(([key, , , kind]) => [key, kind === "pct" ? pct(typed[key]) : num(typed[key])])
+  );
+
+const fmtStat = (kind, v) =>
+  kind === "pct" ? fmtPct(v) : formatNumber(v, Number.isInteger(v) ? 0 : 2);
 
 // ---------- reading skill data ----------
 
@@ -99,14 +97,26 @@ const destinyText = (name, destiny) => {
   return text == null ? null : String(text).replace(/\s*\n\s*/g, ", ");
 };
 
-// Buffs that change the damage calculation when toggled on.
-function buffEffects(name, level) {
-  const s = scalingByName[name];
-  const v = scaledValue(name, level) / 100;
+// Toggled-on buffs, as { unit, v } with v as a fraction (25% -> 0.25).
+const activeBuffs = (comps) =>
+  comps
+    .filter((c) => c.on)
+    .map((c) => ({ unit: scalingByName[c.name].unit, v: scaledValue(c.name, c.level) / 100 }));
+
+// Your stats with the toggled buffs applied.
+// % attack / defense / attack speed multiply the stat; chances and crit damage add points.
+// "enemyAtk" debuffs the enemy, so it does not change your stats.
+function applyBuffs(base, buffs) {
+  const sum = (unit) => buffs.filter((b) => b.unit === unit).reduce((t, b) => t + b.v, 0);
   return {
-    dmg: s.unit === "atk" ? v : 0,
-    skillCritChance: s.unit === "skillCritChance" ? v : 0,
-    skillCritDamage: s.unit === "skillCritDamage" ? v : 0,
+    ...base,
+    damage: base.damage * (1 + sum("atk")),
+    defense: base.defense * (1 + sum("def")),
+    atkSpeed: base.atkSpeed * (1 + sum("atkSpeed")),
+    critChance: base.critChance + sum("critChance"),
+    critDamage: base.critDamage + sum("critDamage"),
+    skillCritChance: base.skillCritChance + sum("skillCritChance"),
+    evasion: base.evasion + sum("evasion"),
   };
 }
 
@@ -119,15 +129,6 @@ const newCompanion = (name, extra = {}) => ({
 });
 
 const groupOf = (name) => classGroups.find((g) => g.name === name);
-
-/**
- * ASSUMPTION: placeholder hit formula. Replace with your real one.
- * Returns { min, max, avg }. min = no crit, max = crit, avg = crit-chance weighted.
- */
-function skillHit({ damage, skillPct, skillDamage, pureSkill, critChance, critDamage }) {
-  const base = damage * (skillPct / 100) * (1 + skillDamage) + pureSkill;
-  return { min: base, max: base * (1 + critDamage), avg: base * (1 + critChance * critDamage) };
-}
 
 // ---------- small components ----------
 
@@ -153,18 +154,16 @@ function SelectField({ label, value, onChange, disabled = false, children }) {
   );
 }
 
-function BuffTable({ rows, onToggle, withDurationBuff = true }) {
+function BuffTable({ rows, onToggle }) {
   return (
     <div className="dmg-table-wrap">
       <table className="dmg-table">
         <thead>
-          <tr><th>Companion</th><th>Buff</th><th>Duration</th><th>On</th><th>Uptime</th>
-            {withDurationBuff && <th>Buffed duration</th>}
-            {withDurationBuff && <th>Buffed uptime</th>}</tr>
+          <tr><th>Companion</th><th>Buff</th><th>Duration</th><th>On</th><th>Uptime</th><th>Buffed duration</th><th>Buffed uptime</th></tr>
         </thead>
         <tbody>
           {rows.length === 0 && (
-            <tr><td colSpan={withDurationBuff ? 7 : 5} className="dmg-left">No companions added yet.</td></tr>
+            <tr><td colSpan={7} className="dmg-left">No companions added yet.</td></tr>
           )}
           {rows.map((c) => (
             <tr key={c.name}>
@@ -181,8 +180,8 @@ function BuffTable({ rows, onToggle, withDurationBuff = true }) {
                 />
               </td>
               <td>{c.uptime == null ? "-" : fmtPct(c.uptime)}</td>
-              {withDurationBuff && <td>{c.buffedDuration == null ? "-" : fmtSec(c.buffedDuration)}</td>}
-              {withDurationBuff && <td>{c.uptimeBuffed == null ? "-" : fmtPct(c.uptimeBuffed)}</td>}
+              <td>{c.buffedDuration == null ? "-" : fmtSec(c.buffedDuration)}</td>
+              <td>{c.uptimeBuffed == null ? "-" : fmtPct(c.uptimeBuffed)}</td>
             </tr>
           ))}
         </tbody>
@@ -191,12 +190,12 @@ function BuffTable({ rows, onToggle, withDurationBuff = true }) {
   );
 }
 
-function DamageTable({ rows }) {
+function SkillDamageTable({ rows, onToggle }) {
   return (
     <div className="dmg-table-wrap">
       <table className="dmg-table">
         <thead>
-          <tr><th>Companion</th><th>Cooldown</th><th>Min</th><th>Max</th><th>Avg</th></tr>
+          <tr><th>Companion</th><th>Buff</th><th>On</th><th>Cooldown</th><th>Damage</th></tr>
         </thead>
         <tbody>
           {rows.length === 0 && (
@@ -205,10 +204,18 @@ function DamageTable({ rows }) {
           {rows.map((c) => (
             <tr key={c.name}>
               <th scope="row"><CharacterCell name={c.name} /></th>
+              <td className="dmg-left">{orDash(c.buff)}</td>
+              <td>
+                <input
+                  type="checkbox"
+                  aria-label={`${c.name} buff on`}
+                  checked={c.on}
+                  disabled={!c.isBuff}
+                  onChange={(e) => onToggle(c.name, e.target.checked)}
+                />
+              </td>
               <td>{fmtSec(c.cooldown)}</td>
-              <td>{c.hit ? formatNumber(c.hit.min) : "N/A"}</td>
-              <td>{c.hit ? formatNumber(c.hit.max) : "N/A"}</td>
-              <td>{c.hit ? formatNumber(c.hit.avg) : "N/A"}</td>
+              <td>{c.damage == null ? "N/A" : formatNumber(c.damage)}</td>
             </tr>
           ))}
         </tbody>
@@ -224,6 +231,7 @@ export default function DamageCalculator() {
   const [cls, setCls] = useState("");
   const [level, setLevel] = useState(null);
   const [comps, setComps] = useState([]);
+  const [stats, setStats] = useState(Object.fromEntries(STATS.map(([k, , d]) => [k, d])));
   const [durationBonus, setDurationBonus] = useState("20%");
   const [picking, setPicking] = useState(false);
   const companionRef = useRef(null);
@@ -254,6 +262,7 @@ export default function DamageCalculator() {
     if (!next.rows.some((r) => r.level === level)) setLevel(null);
   };
 
+  const setStat = (key, v) => setStats({ ...stats, [key]: v });
   const updateComp = (name, patch) => setComps(comps.map((c) => (c.name === name ? { ...c, ...patch } : c)));
   const addComp = (name) => {
     if (!name || comps.length >= MAX_COMPANIONS) return;
@@ -265,26 +274,26 @@ export default function DamageCalculator() {
 
   const available = roster.filter((c) => !comps.some((x) => x.name === c.name));
 
-  const rows = useMemo(() => {
-    const s = STAT_VALUES;
+  const { rows, base, after } = useMemo(() => {
+    const base = parseStats(stats);
+    const after = applyBuffs(base, activeBuffs(comps));
     const bonus = parseBonus(durationBonus);
 
-    const active = comps.filter((c) => c.on).map((c) => buffEffects(c.name, c.level));
-    const sum = (key) => active.reduce((t, fx) => t + fx[key], 0);
-    const damage = s.damage * (1 + sum("dmg"));
-    const critChance = Math.min(1, s.skillCritChance + sum("skillCritChance"));
-    const critDamage = s.skillCritDamage + sum("skillCritDamage");
-
-    return comps.map((c) => {
+    const rows = comps.map((c) => {
       const sc = scalingByName[c.name];
       const value = scaledValue(c.name, c.level);
-      const cooldown = sc.cd / (1 + s.cooldown);
+      const cooldown = sc.cd / (1 + after.cooldown);
       const duration = sc.dur;
       const uptime = duration == null ? null : Math.min(1, duration / cooldown);
       const buffedDuration = duration == null ? null : duration * (1 + bonus);
       const isBuff = !!UNITS[sc.unit].buff;
-      // damage-per-second skills deal their value every second for the full duration
-      const skillPct = sc.unit === "dmgPerSec" ? value * (duration ?? 1) : value;
+
+      // Skill damage = attack x base value x (1 + level bonus). "value" already holds
+      // base x (1 + level bonus) as a percent, so divide by 100. Damage-per-second
+      // skills deal that every second for their full duration.
+      const damage = isDamage(sc)
+        ? after.damage * (value / 100) * (sc.unit === "dmgPerSec" ? duration ?? 1 : 1)
+        : null;
 
       return {
         ...c,
@@ -298,19 +307,12 @@ export default function DamageCalculator() {
         buffedDuration,
         uptimeBuffed: buffedDuration == null ? null : Math.min(1, buffedDuration / cooldown),
         buff: isBuff ? fmtValue(sc.unit, value) : null,
-        hit: isDamage(sc)
-          ? skillHit({
-              damage,
-              skillPct,
-              skillDamage: s.skillDamage,
-              pureSkill: s.pureSkill,
-              critChance,
-              critDamage,
-            })
-          : null,
+        damage,
       };
     });
-  }, [comps, durationBonus]);
+
+    return { rows, base, after };
+  }, [stats, comps, durationBonus]);
 
   return (
     <div className="page page-xl">
@@ -318,7 +320,7 @@ export default function DamageCalculator() {
       <p className="dash-sub">Pick a class and add companions. Results update as you change them.</p>
 
       <section className="calc-card calc-card-lg dmg-shell">
-        {/* Row 1: Character | Companion */}
+        {/* Row 1: Character | Companion | Your Stats */}
         <div className="dmg-row dmg-row-top">
           <div className="calc-card">
             <h2>Character</h2>
@@ -457,23 +459,48 @@ export default function DamageCalculator() {
               </div>
             )}
           </div>
+
+          <aside className="calc-card dmg-stat-card" aria-label="Your Stats">
+            <h2>Your Stats</h2>
+            <p className="calc-hint">Type your stats. After buffs shows them with the toggled buffs applied.</p>
+            <div className="dmg-table-wrap dmg-stat-wrap">
+              <table className="dmg-table">
+                <thead>
+                  <tr><th>Stat</th><th>Yours</th><th>After buffs</th></tr>
+                </thead>
+                <tbody>
+                  {STATS.map(([key, label, , kind]) => {
+                    const changed = Math.abs(after[key] - base[key]) > 1e-9;
+                    return (
+                      <tr key={key}>
+                        <th scope="row">{label}</th>
+                        <td>
+                          <input
+                            aria-label={label}
+                            value={stats[key]}
+                            onChange={(e) => setStat(key, e.target.value)}
+                            autoComplete="off"
+                          />
+                        </td>
+                        <td className={changed ? "dmg-buffed" : undefined}>{fmtStat(kind, after[key])}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </aside>
         </div>
 
         {/* Row 2: Companion Skill Damage | Buffs */}
         <div className="dmg-row dmg-row-bottom">
           <div className="calc-card">
             <h2>Companion Skill Damage</h2>
-            {DAMAGE_MIRRORS_BUFFS ? (
-              <BuffTable rows={rows} onToggle={toggleBuff} withDurationBuff={false} />
-            ) : (
-              <>
-                <p className="calc-hint">
-                  Single target, buffs applied when toggled. Damage-per-second skills count their full duration.
-                  Average does not account for ability uptime.
-                </p>
-                <DamageTable rows={rows} />
-              </>
-            )}
+            <p className="calc-hint">
+              Damage = your attack (Damage stat after buffs) x the skill value at the companion's level.
+              Damage-over-time skills count their full duration. Turn a buff on to apply it to your stats.
+            </p>
+            <SkillDamageTable rows={rows} onToggle={toggleBuff} />
           </div>
 
           <div className="calc-card">
