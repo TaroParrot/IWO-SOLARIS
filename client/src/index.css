@@ -2075,7 +2075,6 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
 
 /* Damage calculator tables. Reuses .calc-card / .calc-field from the calculator styles. */
 /* Full-width container and card layout */
-/* Full-width container and card layout */
 .page.page-xl,
 .page.page-xl:has(.calc-grid-feature),
 .page.page-xl:has(.dmg-table-wrap) {
@@ -2106,11 +2105,147 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
   box-sizing: border-box;
 }
 
-/* Damage table layout & polish */
+/* Row layouts */
+.dmg-row {
+  display: grid;
+  gap: 1.25rem;
+  width: 100%;
+  margin-bottom: 1.25rem;
+  align-items: start;
+}
+
+.dmg-row:last-child {
+  margin-bottom: 0;
+}
+
+/* Row 1: Character | Companion | compact Your Stat card */
+.dmg-row-top {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1000px) {
+  .dmg-row-top {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(17rem, 0.8fr);
+  }
+}
+
+/* Row 2: Companion Skill Damage | Buffs toggle */
+.dmg-row-bottom {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1000px) {
+  .dmg-row-bottom {
+    grid-template-columns: minmax(0, 1.85fr) minmax(18rem, 0.9fr);
+  }
+}
+
+/* Compact "Your Stat" card */
+.dmg-stat-card {
+  padding: 0.95rem 1.05rem;
+}
+
+.dmg-stat-card h2 {
+  margin-top: 0;
+  margin-bottom: 0.65rem;
+  font-size: 1.05rem;
+}
+
+.dmg-stat-list {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.75rem 0 0;
+}
+
+.dmg-stat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.dmg-stat-item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.dmg-stat-item dt {
+  color: var(--muted);
+}
+
+.dmg-stat-item dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Section header & Add button */
+.dmg-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.dmg-section-head h2 {
+  margin: 0;
+}
+
+.dmg-add-btn {
+  padding: 0.45rem 0.8rem;
+  border: 1.5px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dmg-add-btn:hover {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--line) 18%, #fff);
+}
+
+/* Buffs toggle list */
+.dmg-buffs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.dmg-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 0.92rem;
+}
+
+.dmg-toggle-row input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
+/* Damage table */
 .dmg-table-wrap {
   width: 100%;
   overflow-x: auto;
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.75rem;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: #fff;
@@ -2174,7 +2309,8 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
 }
 
 /* Table inputs & checkboxes */
-.dmg-table td input:not([type="checkbox"]) {
+.dmg-table td input:not([type="checkbox"]),
+.dmg-table th input.dmg-name-input {
   width: 5.5rem;
   min-width: 4.5rem;
   padding: 0.4rem 0.55rem;
@@ -2187,11 +2323,18 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.dmg-table td input:not([type="checkbox"]):hover {
+.dmg-table th input.dmg-name-input {
+  width: 9rem;
+  text-align: left;
+}
+
+.dmg-table td input:not([type="checkbox"]):hover,
+.dmg-table th input.dmg-name-input:hover {
   border-color: color-mix(in srgb, var(--ink) 35%, var(--line));
 }
 
-.dmg-table td input:not([type="checkbox"]):focus {
+.dmg-table td input:not([type="checkbox"]):focus,
+.dmg-table th input.dmg-name-input:focus {
   border-color: var(--ink);
   outline: none;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--sun) 45%, transparent);
