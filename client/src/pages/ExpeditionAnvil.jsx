@@ -1,29 +1,33 @@
-import { useState } from "react";
-import { expeditionAnvil } from "../data/expeditionAnvil";
+import { useMemo, useState } from "react";
+import { eventAnvilData } from "../data/expeditionAnvil";
+
+const TIERS = [
+  "All",
+  "Common",
+  "Uncommon",
+  "Rare",
+  "Epic",
+  "Legendary",
+  "Mythical",
+  "Holy",
+  "Divine",
+  "Eternal",
+  "Ancient",
+  "Celestial",
+  "Ascended",
+  "Timeless",
+  "Infinite",
+];
+
+const formatNumber = (value) =>
+  typeof value === "number" ? value.toLocaleString() : value ?? "—";
 
 export default function ExpeditionAnvil() {
   const [selectedTier, setSelectedTier] = useState("All");
 
-  const tiers = [
-    "All",
-    "Common",
-    "Uncommon",
-    "Rare",
-    "Epic",
-    "Legendary",
-    "Mythical",
-    "Holy",
-    "Divine",
-    "Eternal",
-    "Ancient",
-    "Celestial",
-    "Ascended",
-    "Timeless",
-    "Infinite",
-  ];
-
-  const data = expeditionAnvil(
-    selectedTier === "All" ? null : selectedTier
+  const data = useMemo(
+    () => eventAnvilData(selectedTier === "All" ? null : selectedTier),
+    [selectedTier]
   );
 
   return (
@@ -37,7 +41,7 @@ export default function ExpeditionAnvil() {
           value={selectedTier}
           onChange={(e) => setSelectedTier(e.target.value)}
         >
-          {tiers.map((tier) => (
+          {TIERS.map((tier) => (
             <option key={tier} value={tier}>
               {tier}
             </option>
@@ -61,20 +65,26 @@ export default function ExpeditionAnvil() {
           </thead>
 
           <tbody>
-            {data.map((item) => (
-              <tr key={item.level} data-tier={item.tier}>
-                <td>{item.level}</td>
-                <td>
-                  <span className="tier-badge">{item.tier}</span>
-                </td>
-                <td>{item.cost}</td>
-                <td>{item.costFormatted}</td>
-                <td>{item.time.toLocaleString()}</td>
-                <td>{item.totalTime.toLocaleString()}</td>
-                <td>{item.gems.toLocaleString()}</td>
-                <td>{item.totalGems.toLocaleString()}</td>
+            {data.length === 0 ? (
+              <tr>
+                <td colSpan={8}>No upgrade data available for {selectedTier}.</td>
               </tr>
-            ))}
+            ) : (
+              data.map((item) => (
+                <tr key={item.level} data-tier={item.tier}>
+                  <td>{item.level}</td>
+                  <td>
+                    <span className="tier-badge">{item.tier}</span>
+                  </td>
+                  <td>{item.cost ?? "—"}</td>
+                  <td>{item.costFormatted ?? "—"}</td>
+                  <td>{formatNumber(item.time)}</td>
+                  <td>{formatNumber(item.totalTime)}</td>
+                  <td>{formatNumber(item.gems)}</td>
+                  <td>{formatNumber(item.totalGems)}</td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
