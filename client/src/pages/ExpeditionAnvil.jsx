@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { eventAnvilData } from "../data/expeditionAnvil";
+import { expeditionAnvilData } from "../data/expeditionAnvil";
 
 const TIERS = [
   "All",
@@ -26,7 +26,7 @@ export default function ExpeditionAnvil() {
   const [selectedTier, setSelectedTier] = useState("All");
 
   const data = useMemo(
-    () => eventAnvilData(selectedTier === "All" ? null : selectedTier),
+    () => expeditionAnvilData(selectedTier === "All" ? null : selectedTier),
     [selectedTier]
   );
 
