@@ -572,7 +572,7 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
   border-color: rgba(255, 107, 107, 0.35);
 }
 
-/* Event Anvil page
+/* Event Anvil page And Expedition Anvil Page */
 
 /* Let this page use the full width (the default .page is only 640px) */
 .page:has(.table-container) {

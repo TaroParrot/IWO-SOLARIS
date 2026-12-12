@@ -1,11 +1,11 @@
 import { useId, useMemo, useState } from "react";
 import { characters } from "../data/character.js";
 import { classGroups, trees } from "../data/classSkills";
+import { MAX_LEVEL, scalingByName, skillValue } from "../data/skillScaling.js";
 import { formatNumber, parseNumber } from "../util/divineMountainCalc.js";
 
 const MAX_COMPANIONS = 8;
 const TIERS = ["Mythic", "Legendary", "Epic", "Rare"];
-const DESTINY_LEVELS = [0, 1, 2, 3, 4, 5];
 
 // [key, label, default, kind]  kind: "pct" accepts 10 or 10%
 const STATS = [
@@ -34,6 +34,22 @@ const STATS = [
 ];
 const KIND = Object.fromEntries(STATS.map(([key, , , kind]) => [key, kind]));
 
+// What each skill unit means. flat = a plain number, not a percentage.
+const UNITS = {
+  dmg: { label: "of hero's damage" },
+  dmgPerSec: { label: "of hero's damage per second" },
+  maxHpPct: { label: "of hero's max health" },
+  health: { label: "health", flat: true },
+  skillCritChance: { label: "skill critical chance", buff: true },
+  critChance: { label: "critical hit chance", buff: true },
+  critDamage: { label: "critical damage", buff: true },
+  def: { label: "defense", buff: true },
+  atk: { label: "attack", buff: true },
+  atkSpeed: { label: "attack speed", buff: true },
+  evasion: { label: "evasion", buff: true },
+  enemyAtk: { label: "enemy attack", buff: true },
+};
+
 // ---------- helpers ----------
 
 const num = (t) => parseNumber(String(t).replace("%", "")) ?? 0;
@@ -41,62 +57,56 @@ const pct = (t) => num(t) / 100;
 const fmtSec = (s) => (s == null ? "-" : `${formatNumber(s, 2)}s`);
 const fmtPct = (x) => `${formatNumber(x * 100, 1)}%`;
 const orDash = (v) => (v == null || v === "" ? "-" : v);
+const clampLevel = (v) => Math.min(MAX_LEVEL, Math.max(1, Math.floor(Number(v)) || 1));
 
-// ---------- reading character.js rows ----------
-
-const charByName = Object.fromEntries(characters.map((c) => [c.name, c]));
-
-const baseCooldown = (c) => {
-  const n = parseFloat(c.cd);
-  return Number.isFinite(n) ? n : null;
+const fmtValue = (unit, v) => {
+  const u = UNITS[unit];
+  return `${formatNumber(v, 1)}${u.flat ? "" : "%"} ${u.label}`;
 };
-// "... for 10sec" / "for 8 sec" / "for 7s" in the ability text (d0). "for ?s" gives null.
-const durationOf = (c) => {
-  const m = String(c.d0 ?? "").match(/for\s*(\d+(?:\.\d+)?)\s*(?:s|sec)/i);
-  return m ? Number(m[1]) : null;
-};
-const hasDamageSkill = (c) => /aoe|single target/i.test(c.d0 ?? "");
-// "1511% AOE damage" starts with the skill %, so use it as the default
-const defaultSkillPct = (c) => String(c.d0 ?? "").match(/^\s*(\d+(?:\.\d+)?)%/)?.[1] ?? "0";
-const buffLines = (c) => String(c.d0 ?? "").split("\n").filter((l) => /\bfor\b/i.test(l));
 
-// Only buffs with a number in the text can be applied.
-function buffEffects(c) {
-  const fx = { dmg: 0, skillCritChance: 0, skillCritDamage: 0 };
-  for (const line of buffLines(c)) {
-    const get = (re) => (line.match(re) ? Number(line.match(re)[1]) / 100 : 0);
-    fx.skillCritChance += get(/(\d+(?:\.\d+)?)%\s*skill crit chance/i);
-    fx.skillCritDamage += get(/(\d+(?:\.\d+)?)%\s*skill crit damage/i);
-    fx.dmg += get(/(\d+(?:\.\d+)?)%\s*(?:dmg|damage)\s+for/i);
-  }
-  return fx;
+// ---------- reading skill data ----------
+
+// Only companions that have scaling data can be used.
+const roster = characters.filter((c) => scalingByName[c.name]);
+const charByName = Object.fromEntries(roster.map((c) => [c.name, c]));
+
+const scaledValue = (name, level) => skillValue(scalingByName[name], clampLevel(level));
+const isDamage = (s) => s.unit === "dmg" || s.unit === "dmgPerSec";
+
+// Buffs that change the damage calculation when toggled on.
+function buffEffects(name, level) {
+  const s = scalingByName[name];
+  const v = scaledValue(name, level) / 100;
+  return {
+    dmg: s.unit === "atk" ? v : 0,
+    skillCritChance: s.unit === "skillCritChance" ? v : 0,
+    skillCritDamage: s.unit === "skillCritDamage" ? v : 0,
+  };
 }
 
 const newCompanion = (name, extra = {}) => ({
   name,
-  destiny: 1,
-  skillPct: defaultSkillPct(charByName[name]),
+  level: MAX_LEVEL,
   on: false,
   ...extra,
 });
 
 const START = [
   ["Miyuki", {}],
-  ["Tara", { destiny: 5, on: true }],
+  ["Tara", { on: true }],
   ["Adora", {}],
   ["Josephine", {}],
-  ["Rosalinda", { on: true }],
+  ["Rosalinda von Eisenthal", { on: true }],
   ["Uzura", {}],
   ["Shana", {}],
-  ["Kasumi", {}],
+  ["Lady Kasumi", {}],
 ].filter(([name]) => charByName[name]);
 
 const groupOf = (name) => classGroups.find((g) => g.name === name);
 
 /**
- * ASSUMPTION: your sheet only had values for these cells, so this is a placeholder.
- * Replace with your real formula. Returns { min, max, avg } for one companion skill.
- * min = hit without crit, max = crit hit, avg = crit-chance weighted.
+ * ASSUMPTION: placeholder hit formula. Replace with your real one.
+ * Returns { min, max, avg }. min = no crit, max = crit, avg = crit-chance weighted.
  */
 function skillHit({ damage, skillPct, skillDamage, pureSkill, critChance, critDamage }) {
   const base = damage * (skillPct / 100) * (1 + skillDamage) + pureSkill;
@@ -142,9 +152,9 @@ export default function DamageCalculator() {
 
   const chooseClass = (name) => {
     const next = groupOf(name);
-    const available = next.rows.map((r) => r.level);
+    const availableLevels = next.rows.map((r) => r.level);
     setCls(name);
-    if (!available.includes(level)) setLevel(available[available.length - 1]);
+    if (!availableLevels.includes(level)) setLevel(availableLevels[availableLevels.length - 1]);
   };
 
   const setStat = (key, v) => setStats({ ...stats, [key]: v });
@@ -152,35 +162,42 @@ export default function DamageCalculator() {
   const addComp = (name) => name && comps.length < MAX_COMPANIONS && setComps([...comps, newCompanion(name)]);
   const removeComp = (name) => setComps(comps.filter((c) => c.name !== name));
 
-  const available = characters.filter((c) => !comps.some((x) => x.name === c.name));
+  const available = roster.filter((c) => !comps.some((x) => x.name === c.name));
 
   const rows = useMemo(() => {
     const s = Object.fromEntries(Object.entries(stats).map(([k, v]) => [k, KIND[k] === "pct" ? pct(v) : num(v)]));
     const bonus = pct(durationBonus);
 
-    const active = comps.filter((c) => c.on).map((c) => buffEffects(charByName[c.name]));
+    const active = comps.filter((c) => c.on).map((c) => buffEffects(c.name, c.level));
     const sum = (key) => active.reduce((t, fx) => t + fx[key], 0);
     const damage = s.damage * (1 + sum("dmg"));
-    const critChance = s.skillCritChance + sum("skillCritChance");
+    const critChance = Math.min(1, s.skillCritChance + sum("skillCritChance"));
     const critDamage = s.skillCritDamage + sum("skillCritDamage");
 
     return comps.map((c) => {
-      const data = charByName[c.name];
-      const base = baseCooldown(data);
-      const cooldown = base == null ? null : base / (1 + s.cooldown);
-      const duration = durationOf(data);
-      const uptime = duration == null || cooldown == null ? null : Math.min(1, duration / cooldown);
+      const sc = scalingByName[c.name];
+      const value = scaledValue(c.name, c.level);
+      const cooldown = sc.cd / (1 + s.cooldown);
+      const duration = sc.dur;
+      const uptime = duration == null ? null : Math.min(1, duration / cooldown);
+      const isBuff = !!UNITS[sc.unit].buff;
+      // damage-per-second skills deal their value every second for the full duration
+      const skillPct = sc.unit === "dmgPerSec" ? value * (duration ?? 1) : value;
+
       return {
         ...c,
+        value,
+        valueText: fmtValue(sc.unit, value),
+        isBuff,
         cooldown,
         duration,
         uptime,
         uptimeBuffed: uptime == null ? null : Math.min(1, uptime * (1 + bonus)),
-        buff: buffLines(data).join(", ").replace(/\s+/g, " "),
-        hit: hasDamageSkill(data)
+        buff: isBuff ? fmtValue(sc.unit, value) : null,
+        hit: isDamage(sc)
           ? skillHit({
               damage,
-              skillPct: num(c.skillPct),
+              skillPct,
               skillDamage: s.skillDamage,
               pureSkill: s.pureSkill,
               critChance,
@@ -190,6 +207,8 @@ export default function DamageCalculator() {
       };
     });
   }, [stats, comps, durationBonus]);
+
+  const rowByName = Object.fromEntries(rows.map((r) => [r.name, r]));
 
   return (
     <div className="page page-xl">
@@ -237,20 +256,29 @@ export default function DamageCalculator() {
           <div className="dmg-table-wrap">
             <table className="dmg-table">
               <thead>
-                <tr><th>Companion</th><th>Destiny</th><th>Skill %</th><th><span className="sr-only">Remove</span></th></tr>
+                <tr>
+                  <th>Companion</th>
+                  <th>Level (1-{MAX_LEVEL})</th>
+                  <th>Skill value</th>
+                  <th><span className="sr-only">Remove</span></th>
+                </tr>
               </thead>
               <tbody>
                 {comps.map((c) => (
                   <tr key={c.name}>
                     <th scope="row">{c.name}</th>
                     <td>
-                      <select aria-label={`${c.name} destiny`} value={c.destiny} onChange={(e) => updateComp(c.name, { destiny: Number(e.target.value) })}>
-                        {DESTINY_LEVELS.map((d) => (
-                          <option key={d} value={d}>{d}</option>
-                        ))}
-                      </select>
+                      <input
+                        type="number"
+                        min={1}
+                        max={MAX_LEVEL}
+                        aria-label={`${c.name} level`}
+                        value={c.level}
+                        onChange={(e) => updateComp(c.name, { level: e.target.value })}
+                        onBlur={() => updateComp(c.name, { level: clampLevel(c.level) })}
+                      />
                     </td>
-                    <td><input aria-label={`${c.name} skill %`} value={c.skillPct} onChange={(e) => updateComp(c.name, { skillPct: e.target.value })} /></td>
+                    <td className="dmg-left">{rowByName[c.name].valueText}</td>
                     <td><button type="button" className="dmg-remove" aria-label={`Remove ${c.name}`} onClick={() => removeComp(c.name)}>&times;</button></td>
                   </tr>
                 ))}
@@ -291,7 +319,10 @@ export default function DamageCalculator() {
         <div className="calc-col">
           <section className="calc-card">
             <h2>Companion Skill Damage</h2>
-            <p className="calc-hint">Single target, buffs applied when toggled. Average does not account for ability uptime.</p>
+            <p className="calc-hint">
+              Single target, buffs applied when toggled. Damage-per-second skills count their full duration.
+              Average does not account for ability uptime.
+            </p>
             <div className="dmg-table-wrap">
               <table className="dmg-table">
                 <thead>
@@ -327,7 +358,13 @@ export default function DamageCalculator() {
                       <td className="dmg-left">{orDash(c.buff)}</td>
                       <td>{c.duration == null ? "-" : `${c.duration}s`}</td>
                       <td>
-                        <input type="checkbox" aria-label={`${c.name} buff on`} checked={c.on} onChange={(e) => updateComp(c.name, { on: e.target.checked })} />
+                        <input
+                          type="checkbox"
+                          aria-label={`${c.name} buff on`}
+                          checked={c.on}
+                          disabled={!c.isBuff}
+                          onChange={(e) => updateComp(c.name, { on: e.target.checked })}
+                        />
                       </td>
                       <td>{c.uptime == null ? "-" : fmtPct(c.uptime)}</td>
                       <td>{c.uptimeBuffed == null ? "-" : fmtPct(c.uptimeBuffed)}</td>
