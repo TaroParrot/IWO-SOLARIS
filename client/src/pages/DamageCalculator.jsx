@@ -2,8 +2,8 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { characters } from "../data/character.js";
 import CharacterCell from "../components/CharacterCell.jsx";
 import { classGroups, trees } from "../data/classSkills";
+import { destinyEffectsAt } from "../data/destinyEffects.js";
 import { MAX_LEVEL, scalingByName, skillValue } from "../data/skillScaling.js";
-import { destinyEffectsFor } from "../util/destinyParser.js";
 import { formatNumber, parseNumber } from "../util/divineMountainCalc.js";
 
 const MAX_COMPANIONS = 8;
@@ -105,16 +105,14 @@ const destinyText = (name, destiny) => {
 };
 
 // Everything one companion's toggle switches on: the main buff (grows with level) plus the
-// effects read from her destiny text in character.js (flat, never scaled by level).
-// value is in percent.
+// effects from her destiny (flat, never scaled by level). value is in percent.
 function buffEntries(c) {
   const sc = scalingByName[c.name];
   const entries = [];
-  const mainStat = UNITS[sc.unit].buff ? sc.unit : null;
-  if (mainStat) {
-    entries.push({ unit: mainStat, value: scaledValue(c.name, c.level), dur: sc.dur });
+  if (UNITS[sc.unit].buff) {
+    entries.push({ unit: sc.unit, value: scaledValue(c.name, c.level), dur: sc.dur });
   }
-  for (const e of destinyEffectsFor(charByName[c.name], c.destiny, mainStat)) {
+  for (const e of destinyEffectsAt(c.name, c.destiny)) {
     entries.push({ unit: e.stat, value: e.value, dur: e.dur });
   }
   return entries;
