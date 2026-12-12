@@ -2074,66 +2074,198 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
 }
 
 /* Damage calculator tables. Reuses .calc-card / .calc-field from the calculator styles. */
-/* Damage calculator tables. Reuses .calc-card / .calc-field from the calculator styles. */
-.dmg-table-wrap { overflow-x: auto; margin-bottom: 0.75rem; }
+/* Full-width container and card layout */
+/* Full-width container and card layout */
+.page.page-xl,
+.page.page-xl:has(.calc-grid-feature),
+.page.page-xl:has(.dmg-table-wrap) {
+  width: 100%;
+  max-width: none;
+  padding-inline: clamp(1rem, 2.5vw, 2.5rem);
+  box-sizing: border-box;
+}
 
-.dmg-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.calc-grid,
+.calc-grid-feature {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+@media (min-width: 1000px) {
+  .calc-grid-feature {
+    gap: 1.5rem;
+  }
+}
+
+.calc-card,
+.calc-card-lg {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
+
+/* Damage table layout & polish */
+.dmg-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-bottom: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.dmg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .dmg-table th,
-.dmg-table td { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
-.dmg-table thead th { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
-.dmg-table tbody th { font-weight: 600; text-align: left; }
-.dmg-table thead th:first-child { text-align: left; }
-.dmg-table tr:last-child th,
-.dmg-table tr:last-child td { border-bottom: 0; }
-.dmg-table .dmg-left { max-width: 14rem; text-align: left; white-space: normal; color: var(--muted); }
+.dmg-table td {
+  padding: 0.6rem 0.7rem;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+  vertical-align: middle;
+}
 
+.dmg-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: color-mix(in srgb, var(--line) 24%, #fff);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.dmg-table tbody th {
+  font-weight: 600;
+  text-align: left;
+  color: var(--ink);
+}
+
+.dmg-table thead th:first-child {
+  text-align: left;
+}
+
+.dmg-table tbody tr:hover td,
+.dmg-table tbody tr:hover th {
+  background: color-mix(in srgb, var(--line) 12%, transparent);
+}
+
+.dmg-table tr:last-child th,
+.dmg-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.dmg-table .dmg-left {
+  max-width: 18rem;
+  min-width: 9rem;
+  text-align: left;
+  white-space: normal;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+/* Table inputs & checkboxes */
 .dmg-table td input:not([type="checkbox"]) {
-  width: 4.5rem;
-  padding: 0.35rem 0.5rem;
+  width: 5.5rem;
+  min-width: 4.5rem;
+  padding: 0.4rem 0.55rem;
   border: 1.5px solid var(--line);
   border-radius: 8px;
   background: #fff;
   color: var(--ink);
   font: inherit;
   text-align: right;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
+
+.dmg-table td input:not([type="checkbox"]):hover {
+  border-color: color-mix(in srgb, var(--ink) 35%, var(--line));
+}
+
 .dmg-table td input:not([type="checkbox"]):focus {
   border-color: var(--ink);
   outline: none;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--sun) 45%, transparent);
 }
-.dmg-table input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--ink); cursor: pointer; }
 
-/* selects, remove button, screen-reader text */
+.dmg-table input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--ink);
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+/* Selects, remove button, screen-reader text */
 .calc-field select,
 .dmg-table td select {
-  padding: 0.65rem 0.85rem;
+  padding: 0.65rem 2.2rem 0.65rem 0.85rem;
   border: 1.5px solid var(--line);
   border-radius: 10px;
-  background: #fff;
+  background-color: #fff;
   color: var(--ink);
   font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.calc-field select { width: 100%; }
-.dmg-table td select { padding: 0.35rem 0.5rem; border-radius: 8px; }
+
+.calc-field select {
+  width: 100%;
+}
+
+.dmg-table td select {
+  padding: 0.4rem 2rem 0.4rem 0.55rem;
+  border-radius: 8px;
+}
+
+.calc-field select:hover,
+.dmg-table td select:hover {
+  border-color: color-mix(in srgb, var(--ink) 35%, var(--line));
+}
+
 .calc-field select:focus,
 .dmg-table td select:focus {
   border-color: var(--ink);
   outline: none;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--sun) 45%, transparent);
 }
+
 .dmg-remove {
-  width: 1.8rem;
-  height: 1.8rem;
-  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 1px solid transparent;
   border-radius: 8px;
   background: transparent;
   color: var(--muted);
   font-size: 1.2rem;
   line-height: 1;
   cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
-.dmg-remove:hover { background: color-mix(in srgb, #c2410c 12%, #fff); color: #c2410c; }
+
+.dmg-remove:hover {
+  background: color-mix(in srgb, #c2410c 12%, #fff);
+  border-color: color-mix(in srgb, #c2410c 25%, transparent);
+  color: #c2410c;
+}
+
+.dmg-remove:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #c2410c 30%, transparent);
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
