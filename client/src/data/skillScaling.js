@@ -2,6 +2,8 @@
 const r = (name, base, unit, cd, dur, perLevel, exp = 1) =>
   ({ name, base, unit, cd, dur, perLevel, exp });
 
+export const MAX_LEVEL = 250;
+
 export const skillScaling = [
   r("Adora", 15, "skillCritChance", 20, 8, 2.5),
   r("Alberta S. Kammer", 45, "dmgPerSec", 15, 5, 2.5),
@@ -19,7 +21,7 @@ export const skillScaling = [
   r("Impa", 10, "maxHpPct", 15, 5, 2.5),
   r("Jessie", 80, "dmg", 10, null, 2.5),
   r("Josephine", 1200, "dmg", 25, null, 2.5),
-  r("Camila", 400, "dmg", 16, null, 2.5),           // sheet says "Kamila"
+  r("Camila", 400, "dmg", 16, null, 2.5), // sheet says "Kamila"
   r("Lady Kasumi", 20, "evasion", 20, 10, 2.5, 0.85),
   r("Lativia Lifiel", 15, "maxHpPct", 19, null, 2.5, 0.9),
   r("Lily", 80, "dmg", 12, null, 2.5),
@@ -47,10 +49,12 @@ export const skillScaling = [
 
 export const scalingByName = Object.fromEntries(skillScaling.map((s) => [s.name, s]));
 
-// PLACEHOLDER: sheet implies level 1 -> skill level 1, level 250 -> skill level 350.
-export const skillLevelOf = (level) => 1 + ((level - 1) * 349) / 249;
+// PLACEHOLDER: the sheet implies level 1 -> skill level 1 and level 250 -> skill level 350.
+// Replace with the real girl-level -> skill-level rule.
+export const skillLevelOf = (level) => 1 + ((level - 1) * 349) / (MAX_LEVEL - 1);
 
-export const skillBonus = (s, level) =>
-  Math.pow(s.perLevel * skillLevelOf(level), s.exp) / 100;     // as a fraction
+// bonus as a fraction: (perLevel * skillLevel) ^ exponent / 100
+export const skillBonus = (s, level) => Math.pow(s.perLevel * skillLevelOf(level), s.exp) / 100;
 
+// base * (1 + bonus)
 export const skillValue = (s, level) => s.base * (1 + skillBonus(s, level));
