@@ -1,5 +1,6 @@
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { characters } from "../data/character.js";
+import CharacterCell from "../components/CharacterCell.jsx";
 import { classGroups, trees } from "../data/classSkills";
 import { MAX_LEVEL, scalingByName, skillValue } from "../data/skillScaling.js";
 import { formatNumber, parseNumber } from "../util/divineMountainCalc.js";
@@ -157,7 +158,7 @@ function BuffTable({ rows, onToggle }) {
           )}
           {rows.map((c) => (
             <tr key={c.name}>
-              <th scope="row">{c.name}</th>
+              <th scope="row"><CharacterCell name={c.name} /></th>
               <td className="dmg-left">{orDash(c.buff)}</td>
               <td>{c.duration == null ? "-" : `${c.duration}s`}</td>
               <td>
@@ -192,7 +193,7 @@ function DamageTable({ rows }) {
           )}
           {rows.map((c) => (
             <tr key={c.name}>
-              <th scope="row">{c.name}</th>
+              <th scope="row"><CharacterCell name={c.name} /></th>
               <td>{fmtSec(c.cooldown)}</td>
               <td>{c.hit ? formatNumber(c.hit.min) : "N/A"}</td>
               <td>{c.hit ? formatNumber(c.hit.max) : "N/A"}</td>
@@ -213,6 +214,23 @@ export default function DamageCalculator() {
   const [level, setLevel] = useState(null);
   const [comps, setComps] = useState([]);
   const [durationBonus, setDurationBonus] = useState("20%");
+  const [picking, setPicking] = useState(false);
+  const companionRef = useRef(null);
+
+  // Close the companion picker on Escape or a click outside the Companion card.
+  useEffect(() => {
+    if (!picking) return undefined;
+    const onDown = (e) => {
+      if (companionRef.current && !companionRef.current.contains(e.target)) setPicking(false);
+    };
+    const onKey = (e) => e.key === "Escape" && setPicking(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [picking]);
 
   const group = groupOf(cls) ?? null;
   const levels = group ? group.rows.map((r) => r.level) : [];
@@ -226,7 +244,11 @@ export default function DamageCalculator() {
   };
 
   const updateComp = (name, patch) => setComps(comps.map((c) => (c.name === name ? { ...c, ...patch } : c)));
-  const addComp = (name) => name && comps.length < MAX_COMPANIONS && setComps([...comps, newCompanion(name)]);
+  const addComp = (name) => {
+    if (!name || comps.length >= MAX_COMPANIONS) return;
+    setComps([...comps, newCompanion(name)]);
+    setPicking(false);
+  };
   const removeComp = (name) => setComps(comps.filter((c) => c.name !== name));
   const toggleBuff = (name, on) => updateComp(name, { on });
 
@@ -328,7 +350,7 @@ export default function DamageCalculator() {
             </dl>
           </div>
 
-          <div className="calc-card">
+          <div className="calc-card" ref={companionRef}>
             <h2>Companion ({comps.length}/{MAX_COMPANIONS})</h2>
             <div className="dmg-table-wrap">
               <table className="dmg-table">
@@ -339,7 +361,20 @@ export default function DamageCalculator() {
                     <th>Level (1-{MAX_LEVEL})</th>
                     <th>Skill value</th>
                     <th>Destiny effect</th>
-                    <th><span className="sr-only">Remove</span></th>
+                    <th>
+                      <button
+                        type="button"
+                        className="dmg-add"
+                        aria-label="Add companion"
+                        aria-expanded={picking}
+                        aria-controls="dmg-picker"
+                        title={comps.length >= MAX_COMPANIONS ? "Companion limit reached" : "Add companion"}
+                        disabled={comps.length >= MAX_COMPANIONS}
+                        onClick={() => setPicking(!picking)}
+                      >
+                        +
+                      </button>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -348,7 +383,7 @@ export default function DamageCalculator() {
                   )}
                   {rows.map((c) => (
                     <tr key={c.name}>
-                      <th scope="row">{c.name}</th>
+                      <th scope="row"><CharacterCell name={c.name} /></th>
                       <td>
                         <select
                           aria-label={`${c.name} destiny`}
@@ -388,26 +423,26 @@ export default function DamageCalculator() {
                 </tbody>
               </table>
             </div>
-            <SelectField
-              label={comps.length >= MAX_COMPANIONS ? "Companion limit reached" : "Add companion"}
-              value=""
-              onChange={addComp}
-            >
-              <option value="" disabled>
-                {comps.length >= MAX_COMPANIONS ? "Remove one to add another" : "Choose a companion..."}
-              </option>
-              {comps.length < MAX_COMPANIONS &&
-                TIERS.map((tier) => {
+            {picking && (
+              <div className="dmg-picker" id="dmg-picker" role="group" aria-label="Choose a companion">
+                {TIERS.map((tier) => {
                   const list = available.filter((c) => c.tier === tier);
                   return list.length > 0 ? (
-                    <optgroup key={tier} label={tier}>
-                      {list.map((c) => (
-                        <option key={c.name} value={c.name}>{c.name}</option>
-                      ))}
-                    </optgroup>
+                    <div key={tier} className="dmg-picker-group">
+                      <h3 className="dmg-picker-title">{tier}</h3>
+                      <div className="dmg-picker-list">
+                        {list.map((c) => (
+                          <button key={c.name} type="button" className="dmg-picker-item" onClick={() => addComp(c.name)}>
+                            <CharacterCell name={c.name} />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   ) : null;
                 })}
-            </SelectField>
+                {available.length === 0 && <p className="calc-hint">Every companion is already added.</p>}
+              </div>
+            )}
           </div>
         </div>
 

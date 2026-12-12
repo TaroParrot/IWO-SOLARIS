@@ -2074,6 +2074,7 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
 }
 
 /* Damage calculator tables. Reuses .calc-card / .calc-field from the calculator styles. */
+/* Damage calculator tables. Reuses .calc-card / .calc-field from the calculator styles. */
 /* Full-width container and card layout */
 .page.page-xl,
 .page.page-xl:has(.calc-grid),
@@ -2368,4 +2369,102 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* "+" button in the Companion table header */
+.dmg-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.dmg-add:hover {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--sun) 30%, #fff);
+}
+
+.dmg-add[aria-expanded="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.dmg-add:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sun) 45%, transparent);
+}
+
+.dmg-add:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dmg-add:disabled:hover {
+  border-color: var(--line);
+  background: #fff;
+}
+
+/* Companion picker opened by the "+" button */
+.dmg-picker {
+  max-height: 18rem;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.dmg-picker-group + .dmg-picker-group {
+  margin-top: 0.75rem;
+}
+
+.dmg-picker-title {
+  margin: 0 0 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.dmg-picker-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.35rem;
+}
+
+.dmg-picker-item {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.dmg-picker-item:hover {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--sun) 25%, #fff);
+}
+
+.dmg-picker-item:focus-visible {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sun) 45%, transparent);
 }
