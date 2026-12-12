@@ -3,6 +3,7 @@ import { characters } from "../data/character.js";
 import CharacterCell from "../components/CharacterCell.jsx";
 import { classGroups, trees } from "../data/classSkills";
 import { MAX_LEVEL, scalingByName, skillValue } from "../data/skillScaling.js";
+import { destinyEffectsFor } from "../util/destinyParser.js";
 import { formatNumber, parseNumber } from "../util/divineMountainCalc.js";
 
 const MAX_COMPANIONS = 8;
@@ -49,6 +50,12 @@ const UNITS = {
   atkSpeed: { label: "attack speed", buff: true },
   evasion: { label: "evasion", buff: true },
   enemyAtk: { label: "enemy attack", buff: true },
+  // destiny effects
+  skillCritDamage: { label: "skill critical damage", buff: true },
+  pureChance: { label: "pure damage chance", buff: true },
+  block: { label: "damage block", buff: true },
+  maxHp: { label: "max health", buff: true },
+  buffDuration: { label: "buff duration", buff: true },
 };
 
 // ---------- helpers ----------
@@ -97,26 +104,47 @@ const destinyText = (name, destiny) => {
   return text == null ? null : String(text).replace(/\s*\n\s*/g, ", ");
 };
 
+// Everything one companion's toggle switches on: the main buff (grows with level) plus the
+// effects read from her destiny text in character.js (flat, never scaled by level).
+// value is in percent.
+function buffEntries(c) {
+  const sc = scalingByName[c.name];
+  const entries = [];
+  const mainStat = UNITS[sc.unit].buff ? sc.unit : null;
+  if (mainStat) {
+    entries.push({ unit: mainStat, value: scaledValue(c.name, c.level), dur: sc.dur });
+  }
+  for (const e of destinyEffectsFor(charByName[c.name], c.destiny, mainStat)) {
+    entries.push({ unit: e.stat, value: e.value, dur: e.dur });
+  }
+  return entries;
+}
+
 // Toggled-on buffs, as { unit, v } with v as a fraction (25% -> 0.25).
 const activeBuffs = (comps) =>
   comps
     .filter((c) => c.on)
-    .map((c) => ({ unit: scalingByName[c.name].unit, v: scaledValue(c.name, c.level) / 100 }));
+    .flatMap(buffEntries)
+    .map((b) => ({ unit: b.unit, v: b.value / 100 }));
 
 // Your stats with the toggled buffs applied.
-// % attack / defense / attack speed multiply the stat; chances and crit damage add points.
-// "enemyAtk" debuffs the enemy, so it does not change your stats.
+// % attack / defense / attack speed / max health multiply the stat; chances and crit damage add points.
+// "enemyAtk" debuffs the enemy and "buffDuration" feeds the duration buff, so neither changes your stats.
 function applyBuffs(base, buffs) {
   const sum = (unit) => buffs.filter((b) => b.unit === unit).reduce((t, b) => t + b.v, 0);
   return {
     ...base,
+    health: base.health * (1 + sum("maxHp")),
     damage: base.damage * (1 + sum("atk")),
     defense: base.defense * (1 + sum("def")),
     atkSpeed: base.atkSpeed * (1 + sum("atkSpeed")),
     critChance: base.critChance + sum("critChance"),
     critDamage: base.critDamage + sum("critDamage"),
     skillCritChance: base.skillCritChance + sum("skillCritChance"),
+    skillCritDamage: base.skillCritDamage + sum("skillCritDamage"),
     evasion: base.evasion + sum("evasion"),
+    pureChance: base.pureChance + sum("pureChance"),
+    block: base.block + sum("block"),
   };
 }
 
@@ -274,25 +302,32 @@ export default function DamageCalculator() {
 
   const available = roster.filter((c) => !comps.some((x) => x.name === c.name));
 
-  const { rows, base, after } = useMemo(() => {
+  const { rows, base, after, destinyDuration } = useMemo(() => {
     const base = parseStats(stats);
-    const after = applyBuffs(base, activeBuffs(comps));
-    const bonus = parseBonus(durationBonus);
+    const buffs = activeBuffs(comps);
+    const after = applyBuffs(base, buffs);
+    // Some destiny bonuses (Equiria, Raven D5) add to the duration buff.
+    const destinyDuration = buffs
+      .filter((b) => b.unit === "buffDuration")
+      .reduce((t, b) => t + b.v, 0);
+    const bonus = parseBonus(durationBonus) + destinyDuration;
 
     const rows = comps.map((c) => {
       const sc = scalingByName[c.name];
       const value = scaledValue(c.name, c.level);
+      const entries = buffEntries(c);
       const cooldown = sc.cd / (1 + after.cooldown);
-      const duration = sc.dur;
+      // Buff duration: the longest timed buff, else the skill's own duration (damage over time).
+      const timed = entries.map((e) => e.dur).filter((d) => d != null);
+      const duration = timed.length > 0 ? Math.max(...timed) : sc.dur;
       const uptime = duration == null ? null : Math.min(1, duration / cooldown);
       const buffedDuration = duration == null ? null : duration * (1 + bonus);
-      const isBuff = !!UNITS[sc.unit].buff;
 
       // Skill damage = attack x base value x (1 + level bonus). "value" already holds
       // base x (1 + level bonus) as a percent, so divide by 100. Damage-per-second
       // skills deal that every second for their full duration.
       const damage = isDamage(sc)
-        ? after.damage * (value / 100) * (sc.unit === "dmgPerSec" ? duration ?? 1 : 1)
+        ? after.damage * (value / 100) * (sc.unit === "dmgPerSec" ? sc.dur ?? 1 : 1)
         : null;
 
       return {
@@ -300,18 +335,18 @@ export default function DamageCalculator() {
         value,
         valueText: fmtValue(sc.unit, value),
         destinyText: destinyText(c.name, c.destiny),
-        isBuff,
+        isBuff: entries.length > 0,
         cooldown,
         duration,
         uptime,
         buffedDuration,
         uptimeBuffed: buffedDuration == null ? null : Math.min(1, buffedDuration / cooldown),
-        buff: isBuff ? fmtValue(sc.unit, value) : null,
+        buff: entries.length > 0 ? entries.map((e) => fmtValue(e.unit, e.value)).join(", ") : null,
         damage,
       };
     });
 
-    return { rows, base, after };
+    return { rows, base, after, destinyDuration };
   }, [stats, comps, durationBonus]);
 
   return (
@@ -506,6 +541,9 @@ export default function DamageCalculator() {
           <div className="calc-card">
             <h2>Buffs</h2>
             <Field label="Duration buff (%)" value={durationBonus} onChange={setDurationBonus} />
+            {destinyDuration > 0 && (
+              <p className="calc-hint">Includes +{fmtPct(destinyDuration)} from companion destiny bonuses.</p>
+            )}
             <BuffTable rows={rows} onToggle={toggleBuff} />
           </div>
         </div>
