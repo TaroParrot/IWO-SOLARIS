@@ -2109,6 +2109,11 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
 
 .dmg-shell {
   padding: 1.25rem;
+
+  /* Panel colors for the Character readout (Skill, Cooldown, Damage...).
+     Change these two to recolor it. */
+  --dmg-info-bg: #e8eefb;
+  --dmg-info-line: #c5d3f0;
 }
 
 /* Row containers */
@@ -2124,18 +2129,18 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
   margin-bottom: 0;
 }
 
-/* Row 1: Character | Companion | Compact Your Stats */
+/* Row 1: Character | Companion */
 .dmg-row-top {
   grid-template-columns: minmax(0, 1fr);
 }
 
 @media (min-width: 1100px) {
   .dmg-row-top {
-    grid-template-columns: minmax(15rem, 0.9fr) minmax(0, 1.35fr) minmax(19rem, 1.05fr);
+    grid-template-columns: minmax(16rem, 0.75fr) minmax(0, 1.75fr);
   }
 }
 
-/* Row 2: Companion Skill Damage | Buffs Toggle */
+/* Row 2: Companion Skill Damage | Buffs */
 .dmg-row-bottom {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -2146,25 +2151,27 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
   }
 }
 
-/* Compact "Your Stats" card */
-.dmg-stat-card {
-  padding: 0.95rem 1rem;
+/* Character readout (Skill, Cooldown, Damage, Buff, Heal, Passives).
+   Scoped to .dmg-shell so it overrides the shared yellow calculator styling. */
+.dmg-shell .calc-results,
+.dmg-shell .calc-result {
+  background: var(--dmg-info-bg);
+  border-color: var(--dmg-info-line);
 }
 
-.dmg-stat-card h2 {
-  margin-top: 0;
-  margin-bottom: 0.65rem;
-  font-size: 1.05rem;
+.dmg-shell .calc-results {
+  border: 1px solid var(--dmg-info-line);
+  border-radius: 12px;
 }
 
-.dmg-stat-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem 0.65rem;
+.dmg-shell .calc-result dt,
+.dmg-shell .calc-result dd {
+  color: var(--ink);
 }
 
+/* Compact fields (used by the Duration buff input) */
 .dmg-stat-field {
-  margin-bottom: 0;
+  margin-bottom: 0.75rem;
 }
 
 .dmg-stat-field label {
@@ -2276,6 +2283,12 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
   vertical-align: middle;
 }
 
+/* Checkbox is disabled for companions with no buff */
+.dmg-table input[type="checkbox"]:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
 /* Selects, remove button, screen-reader text */
 .calc-field select,
 .dmg-table td select {
@@ -2308,6 +2321,17 @@ button.btn { cursor: pointer; font: inherit; font-weight: 700; }
   border-color: var(--ink);
   outline: none;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--sun) 45%, transparent);
+}
+
+/* Level select stays disabled until a class is chosen */
+.calc-field select:disabled {
+  background-color: color-mix(in srgb, var(--line) 24%, #fff);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.calc-field select:disabled:hover {
+  border-color: var(--line);
 }
 
 .dmg-remove {

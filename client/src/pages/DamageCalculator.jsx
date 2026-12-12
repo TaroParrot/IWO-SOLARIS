@@ -6,8 +6,14 @@ import { formatNumber, parseNumber } from "../util/divineMountainCalc.js";
 
 const MAX_COMPANIONS = 8;
 const TIERS = ["Mythic", "Legendary", "Epic", "Rare"];
+const DESTINY_LEVELS = [0, 1, 2, 3, 4, 5];
+
+// For now the Companion Skill Damage card shows the same table as Buffs.
+// Set to false to bring back the Min / Max / Avg damage table.
+const DAMAGE_MIRRORS_BUFFS = true;
 
 // [key, label, default, kind]  kind: "pct" accepts 10 or 10%
+// The stats are no longer shown on the page; these are the fixed values the math uses.
 const STATS = [
   ["health", "Health", "1920", "num"],
   ["damage", "Damage", "479", "num"],
@@ -64,6 +70,11 @@ const fmtValue = (unit, v) => {
   return `${formatNumber(v, 1)}${u.flat ? "" : "%"} ${u.label}`;
 };
 
+// Fixed stat values (numbers), parsed once.
+const STAT_VALUES = Object.fromEntries(
+  STATS.map(([key, , def, kind]) => [key, kind === "pct" ? pct(def) : num(def)])
+);
+
 // ---------- reading skill data ----------
 
 // Only companions that have scaling data can be used.
@@ -72,6 +83,12 @@ const charByName = Object.fromEntries(roster.map((c) => [c.name, c]));
 
 const scaledValue = (name, level) => skillValue(scalingByName[name], clampLevel(level));
 const isDamage = (s) => s.unit === "dmg" || s.unit === "dmgPerSec";
+
+// Destiny text from character.js: d0 is the ability, d1-d5 are the destiny steps.
+const destinyText = (name, destiny) => {
+  const text = charByName[name]?.[`d${destiny}`];
+  return text == null ? null : String(text).replace(/\s*\n\s*/g, ", ");
+};
 
 // Buffs that change the damage calculation when toggled on.
 function buffEffects(name, level) {
@@ -86,27 +103,17 @@ function buffEffects(name, level) {
 
 const newCompanion = (name, extra = {}) => ({
   name,
+  destiny: 0,
   level: MAX_LEVEL,
   on: false,
   ...extra,
 });
 
-const START = [
-  ["Miyuki", {}],
-  ["Tara", { on: true }],
-  ["Adora", {}],
-  ["Josephine", {}],
-  ["Rosalinda von Eisenthal", { on: true }],
-  ["Uzura", {}],
-  ["Shana", {}],
-  ["Lady Kasumi", {}],
-].filter(([name]) => charByName[name]);
-
 const groupOf = (name) => classGroups.find((g) => g.name === name);
 
 /**
-- ASSUMPTION: placeholder hit formula. Replace with your real one.
-- Returns { min, max, avg }. min = no crit, max = crit, avg = crit-chance weighted.
+ * ASSUMPTION: placeholder hit formula. Replace with your real one.
+ * Returns { min, max, avg }. min = no crit, max = crit, avg = crit-chance weighted.
  */
 function skillHit({ damage, skillPct, skillDamage, pureSkill, critChance, critDamage }) {
   const base = damage * (skillPct / 100) * (1 + skillDamage) + pureSkill;
@@ -125,14 +132,75 @@ function Field({ label, value, onChange }) {
   );
 }
 
-function SelectField({ label, value, onChange, children }) {
+function SelectField({ label, value, onChange, disabled = false, children }) {
   const id = useId();
   return (
     <div className="calc-field">
       <label htmlFor={id}>{label}</label>
-      <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+      <select id={id} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
         {children}
       </select>
+    </div>
+  );
+}
+
+function BuffTable({ rows, onToggle }) {
+  return (
+    <div className="dmg-table-wrap">
+      <table className="dmg-table">
+        <thead>
+          <tr><th>Companion</th><th>Buff</th><th>Duration</th><th>On</th><th>Uptime</th><th>With duration buff</th></tr>
+        </thead>
+        <tbody>
+          {rows.length === 0 && (
+            <tr><td colSpan={6} className="dmg-left">No companions added yet.</td></tr>
+          )}
+          {rows.map((c) => (
+            <tr key={c.name}>
+              <th scope="row">{c.name}</th>
+              <td className="dmg-left">{orDash(c.buff)}</td>
+              <td>{c.duration == null ? "-" : `${c.duration}s`}</td>
+              <td>
+                <input
+                  type="checkbox"
+                  aria-label={`${c.name} buff on`}
+                  checked={c.on}
+                  disabled={!c.isBuff}
+                  onChange={(e) => onToggle(c.name, e.target.checked)}
+                />
+              </td>
+              <td>{c.uptime == null ? "-" : fmtPct(c.uptime)}</td>
+              <td>{c.uptimeBuffed == null ? "-" : fmtPct(c.uptimeBuffed)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function DamageTable({ rows }) {
+  return (
+    <div className="dmg-table-wrap">
+      <table className="dmg-table">
+        <thead>
+          <tr><th>Companion</th><th>Cooldown</th><th>Min</th><th>Max</th><th>Avg</th></tr>
+        </thead>
+        <tbody>
+          {rows.length === 0 && (
+            <tr><td colSpan={5} className="dmg-left">No companions added yet.</td></tr>
+          )}
+          {rows.map((c) => (
+            <tr key={c.name}>
+              <th scope="row">{c.name}</th>
+              <td>{fmtSec(c.cooldown)}</td>
+              <td>{c.hit ? formatNumber(c.hit.min) : "N/A"}</td>
+              <td>{c.hit ? formatNumber(c.hit.max) : "N/A"}</td>
+              <td>{c.hit ? formatNumber(c.hit.avg) : "N/A"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -140,32 +208,32 @@ function SelectField({ label, value, onChange, children }) {
 // ---------- component ----------
 
 export default function DamageCalculator() {
-  const [cls, setCls] = useState(groupOf("Legendary Sniper") ? "Legendary Sniper" : classGroups[0].name);
-  const [level, setLevel] = useState(60);
-  const [stats, setStats] = useState(Object.fromEntries(STATS.map(([k, , d]) => [k, d])));
-  const [comps, setComps] = useState(START.map(([name, extra]) => newCompanion(name, extra)));
+  // Nothing is selected at the start.
+  const [cls, setCls] = useState("");
+  const [level, setLevel] = useState(null);
+  const [comps, setComps] = useState([]);
   const [durationBonus, setDurationBonus] = useState("20%");
 
-  const group = groupOf(cls) ?? classGroups[0];
-  const levels = group.rows.map((r) => r.level);
-  const classRow = group.rows.find((r) => r.level === level) ?? group.rows[group.rows.length - 1];
+  const group = groupOf(cls) ?? null;
+  const levels = group ? group.rows.map((r) => r.level) : [];
+  const classRow = group && level != null ? group.rows.find((r) => r.level === level) ?? null : null;
 
   const chooseClass = (name) => {
     const next = groupOf(name);
-    const availableLevels = next.rows.map((r) => r.level);
+    if (!next) return;
     setCls(name);
-    if (!availableLevels.includes(level)) setLevel(availableLevels[availableLevels.length - 1]);
+    if (!next.rows.some((r) => r.level === level)) setLevel(null);
   };
 
-  const setStat = (key, v) => setStats({ ...stats, [key]: v });
   const updateComp = (name, patch) => setComps(comps.map((c) => (c.name === name ? { ...c, ...patch } : c)));
   const addComp = (name) => name && comps.length < MAX_COMPANIONS && setComps([...comps, newCompanion(name)]);
   const removeComp = (name) => setComps(comps.filter((c) => c.name !== name));
+  const toggleBuff = (name, on) => updateComp(name, { on });
 
   const available = roster.filter((c) => !comps.some((x) => x.name === c.name));
 
   const rows = useMemo(() => {
-    const s = Object.fromEntries(Object.entries(stats).map(([k, v]) => [k, KIND[k] === "pct" ? pct(v) : num(v)]));
+    const s = STAT_VALUES;
     const bonus = pct(durationBonus);
 
     const active = comps.filter((c) => c.on).map((c) => buffEffects(c.name, c.level));
@@ -188,6 +256,7 @@ export default function DamageCalculator() {
         ...c,
         value,
         valueText: fmtValue(sc.unit, value),
+        destinyText: destinyText(c.name, c.destiny),
         isBuff,
         cooldown,
         duration,
@@ -206,21 +275,20 @@ export default function DamageCalculator() {
           : null,
       };
     });
-  }, [stats, comps, durationBonus]);
-
-  const rowByName = Object.fromEntries(rows.map((r) => [r.name, r]));
+  }, [comps, durationBonus]);
 
   return (
     <div className="page page-xl">
       <h1>Damage Calculator</h1>
-      <p className="dash-sub">Fill in your stats. Results update as you type.</p>
+      <p className="dash-sub">Pick a class and add companions. Results update as you change them.</p>
 
       <section className="calc-card calc-card-lg dmg-shell">
-        {/* Row 1: Character | Companion | Compact Your Stats */}
+        {/* Row 1: Character | Companion */}
         <div className="dmg-row dmg-row-top">
           <div className="calc-card">
             <h2>Character</h2>
             <SelectField label="Class" value={cls} onChange={chooseClass}>
+              <option value="" disabled>Choose a class...</option>
               {trees.map((tree) => (
                 <optgroup key={tree} label={tree}>
                   {classGroups
@@ -231,7 +299,13 @@ export default function DamageCalculator() {
                 </optgroup>
               ))}
             </SelectField>
-            <SelectField label="Level" value={String(classRow.level)} onChange={(v) => setLevel(Number(v))}>
+            <SelectField
+              label="Level"
+              value={level == null ? "" : String(level)}
+              onChange={(v) => setLevel(v === "" ? null : Number(v))}
+              disabled={!group}
+            >
+              <option value="" disabled>{group ? "Choose a level..." : "Choose a class first"}</option>
               {levels.map((l) => (
                 <option key={l} value={l}>{l}</option>
               ))}
@@ -239,12 +313,12 @@ export default function DamageCalculator() {
 
             <dl className="calc-results">
               {[
-                ["Skill", classRow.skill],
-                ["Cooldown", classRow.cooldown],
-                ["Damage", classRow.damage],
-                ["Buff", classRow.buff],
-                ["Heal", classRow.heal],
-                ["Passives", classRow.passive?.join(", ")],
+                ["Skill", classRow?.skill],
+                ["Cooldown", classRow?.cooldown],
+                ["Damage", classRow?.damage],
+                ["Buff", classRow?.buff],
+                ["Heal", classRow?.heal],
+                ["Passives", classRow?.passive?.join(", ")],
               ].map(([label, value]) => (
                 <div key={label} className="calc-result">
                   <dt>{label}</dt>
@@ -261,15 +335,31 @@ export default function DamageCalculator() {
                 <thead>
                   <tr>
                     <th>Companion</th>
+                    <th>Destiny</th>
                     <th>Level (1-{MAX_LEVEL})</th>
                     <th>Skill value</th>
+                    <th>Destiny effect</th>
                     <th><span className="sr-only">Remove</span></th>
                   </tr>
                 </thead>
                 <tbody>
-                  {comps.map((c) => (
+                  {rows.length === 0 && (
+                    <tr><td colSpan={6} className="dmg-left">No companions added yet.</td></tr>
+                  )}
+                  {rows.map((c) => (
                     <tr key={c.name}>
                       <th scope="row">{c.name}</th>
+                      <td>
+                        <select
+                          aria-label={`${c.name} destiny`}
+                          value={c.destiny}
+                          onChange={(e) => updateComp(c.name, { destiny: Number(e.target.value) })}
+                        >
+                          {DESTINY_LEVELS.map((d) => (
+                            <option key={d} value={d}>D{d}</option>
+                          ))}
+                        </select>
+                      </td>
                       <td>
                         <input
                           type="number"
@@ -281,7 +371,8 @@ export default function DamageCalculator() {
                           onBlur={() => updateComp(c.name, { level: clampLevel(c.level) })}
                         />
                       </td>
-                      <td className="dmg-left">{rowByName[c.name].valueText}</td>
+                      <td className="dmg-left">{c.valueText}</td>
+                      <td className="dmg-left">{orDash(c.destinyText)}</td>
                       <td>
                         <button
                           type="button"
@@ -302,7 +393,7 @@ export default function DamageCalculator() {
               value=""
               onChange={addComp}
             >
-              <option value="" disabled={comps.length >= MAX_COMPANIONS}>
+              <option value="" disabled>
                 {comps.length >= MAX_COMPANIONS ? "Remove one to add another" : "Choose a companion..."}
               </option>
               {comps.length < MAX_COMPANIONS &&
@@ -318,75 +409,29 @@ export default function DamageCalculator() {
                 })}
             </SelectField>
           </div>
-
-          <aside className="calc-card dmg-stat-card" aria-label="Your Stats">
-            <h2>Your Stats</h2>
-            <div className="dmg-stat-grid">
-              {STATS.map(([key, label]) => (
-                <Field key={key} label={label} value={stats[key]} onChange={(v) => setStat(key, v)} />
-              ))}
-            </div>
-          </aside>
         </div>
 
-        {/* Row 2: Companion Skill Damage | Buffs Toggle */}
+        {/* Row 2: Companion Skill Damage | Buffs */}
         <div className="dmg-row dmg-row-bottom">
           <div className="calc-card">
             <h2>Companion Skill Damage</h2>
-            <p className="calc-hint">
-              Single target, buffs applied when toggled. Damage-per-second skills count their full duration.
-              Average does not account for ability uptime.
-            </p>
-            <div className="dmg-table-wrap">
-              <table className="dmg-table">
-                <thead>
-                  <tr><th>Companion</th><th>Cooldown</th><th>Min</th><th>Max</th><th>Avg</th></tr>
-                </thead>
-                <tbody>
-                  {rows.map((c) => (
-                    <tr key={c.name}>
-                      <th scope="row">{c.name}</th>
-                      <td>{fmtSec(c.cooldown)}</td>
-                      <td>{c.hit ? formatNumber(c.hit.min) : "N/A"}</td>
-                      <td>{c.hit ? formatNumber(c.hit.max) : "N/A"}</td>
-                      <td>{c.hit ? formatNumber(c.hit.avg) : "N/A"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            {DAMAGE_MIRRORS_BUFFS ? (
+              <BuffTable rows={rows} onToggle={toggleBuff} />
+            ) : (
+              <>
+                <p className="calc-hint">
+                  Single target, buffs applied when toggled. Damage-per-second skills count their full duration.
+                  Average does not account for ability uptime.
+                </p>
+                <DamageTable rows={rows} />
+              </>
+            )}
           </div>
 
           <div className="calc-card">
             <h2>Buffs</h2>
             <Field label="Duration buff" value={durationBonus} onChange={setDurationBonus} />
-            <div className="dmg-table-wrap">
-              <table className="dmg-table">
-                <thead>
-                  <tr><th>Companion</th><th>Buff</th><th>Duration</th><th>On</th><th>Uptime</th><th>With duration buff</th></tr>
-                </thead>
-                <tbody>
-                  {rows.map((c) => (
-                    <tr key={c.name}>
-                      <th scope="row">{c.name}</th>
-                      <td className="dmg-left">{orDash(c.buff)}</td>
-                      <td>{c.duration == null ? "-" : `${c.duration}s`}</td>
-                      <td>
-                        <input
-                          type="checkbox"
-                          aria-label={`${c.name} buff on`}
-                          checked={c.on}
-                          disabled={!c.isBuff}
-                          onChange={(e) => updateComp(c.name, { on: e.target.checked })}
-                        />
-                      </td>
-                      <td>{c.uptime == null ? "-" : fmtPct(c.uptime)}</td>
-                      <td>{c.uptimeBuffed == null ? "-" : fmtPct(c.uptimeBuffed)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <BuffTable rows={rows} onToggle={toggleBuff} />
           </div>
         </div>
       </section>
