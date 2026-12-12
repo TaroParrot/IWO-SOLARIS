@@ -64,6 +64,14 @@ const pct = (t) => num(t) / 100;
 const fmtSec = (s) => (s == null ? "-" : `${formatNumber(s, 2)}s`);
 const fmtPct = (x) => `${formatNumber(x * 100, 1)}%`;
 const orDash = (v) => (v == null || v === "" ? "-" : v);
+// Duration buff: "20%", "20" and "0.2" all mean +20% (duration x 1.2).
+// Without a % sign, a value of 1 or less is read as a fraction (0.2 = 20%).
+const parseBonus = (text) => {
+  const raw = String(text).trim();
+  const n = parseNumber(raw.replace("%", "")) ?? 0;
+  const v = raw.includes("%") || Math.abs(n) > 1 ? n / 100 : n;
+  return Math.max(0, v);
+};
 const clampLevel = (v) => Math.min(MAX_LEVEL, Math.max(1, Math.floor(Number(v)) || 1));
 
 const fmtValue = (unit, v) => {
@@ -145,16 +153,18 @@ function SelectField({ label, value, onChange, disabled = false, children }) {
   );
 }
 
-function BuffTable({ rows, onToggle }) {
+function BuffTable({ rows, onToggle, withDurationBuff = true }) {
   return (
     <div className="dmg-table-wrap">
       <table className="dmg-table">
         <thead>
-          <tr><th>Companion</th><th>Buff</th><th>Duration</th><th>On</th><th>Uptime</th><th>With duration buff</th></tr>
+          <tr><th>Companion</th><th>Buff</th><th>Duration</th><th>On</th><th>Uptime</th>
+            {withDurationBuff && <th>Buffed duration</th>}
+            {withDurationBuff && <th>Buffed uptime</th>}</tr>
         </thead>
         <tbody>
           {rows.length === 0 && (
-            <tr><td colSpan={6} className="dmg-left">No companions added yet.</td></tr>
+            <tr><td colSpan={withDurationBuff ? 7 : 5} className="dmg-left">No companions added yet.</td></tr>
           )}
           {rows.map((c) => (
             <tr key={c.name}>
@@ -171,7 +181,8 @@ function BuffTable({ rows, onToggle }) {
                 />
               </td>
               <td>{c.uptime == null ? "-" : fmtPct(c.uptime)}</td>
-              <td>{c.uptimeBuffed == null ? "-" : fmtPct(c.uptimeBuffed)}</td>
+              {withDurationBuff && <td>{c.buffedDuration == null ? "-" : fmtSec(c.buffedDuration)}</td>}
+              {withDurationBuff && <td>{c.uptimeBuffed == null ? "-" : fmtPct(c.uptimeBuffed)}</td>}
             </tr>
           ))}
         </tbody>
@@ -256,7 +267,7 @@ export default function DamageCalculator() {
 
   const rows = useMemo(() => {
     const s = STAT_VALUES;
-    const bonus = pct(durationBonus);
+    const bonus = parseBonus(durationBonus);
 
     const active = comps.filter((c) => c.on).map((c) => buffEffects(c.name, c.level));
     const sum = (key) => active.reduce((t, fx) => t + fx[key], 0);
@@ -270,6 +281,7 @@ export default function DamageCalculator() {
       const cooldown = sc.cd / (1 + s.cooldown);
       const duration = sc.dur;
       const uptime = duration == null ? null : Math.min(1, duration / cooldown);
+      const buffedDuration = duration == null ? null : duration * (1 + bonus);
       const isBuff = !!UNITS[sc.unit].buff;
       // damage-per-second skills deal their value every second for the full duration
       const skillPct = sc.unit === "dmgPerSec" ? value * (duration ?? 1) : value;
@@ -283,7 +295,8 @@ export default function DamageCalculator() {
         cooldown,
         duration,
         uptime,
-        uptimeBuffed: uptime == null ? null : Math.min(1, uptime * (1 + bonus)),
+        buffedDuration,
+        uptimeBuffed: buffedDuration == null ? null : Math.min(1, buffedDuration / cooldown),
         buff: isBuff ? fmtValue(sc.unit, value) : null,
         hit: isDamage(sc)
           ? skillHit({
@@ -451,7 +464,7 @@ export default function DamageCalculator() {
           <div className="calc-card">
             <h2>Companion Skill Damage</h2>
             {DAMAGE_MIRRORS_BUFFS ? (
-              <BuffTable rows={rows} onToggle={toggleBuff} />
+              <BuffTable rows={rows} onToggle={toggleBuff} withDurationBuff={false} />
             ) : (
               <>
                 <p className="calc-hint">
@@ -465,7 +478,7 @@ export default function DamageCalculator() {
 
           <div className="calc-card">
             <h2>Buffs</h2>
-            <Field label="Duration buff" value={durationBonus} onChange={setDurationBonus} />
+            <Field label="Duration buff (%)" value={durationBonus} onChange={setDurationBonus} />
             <BuffTable rows={rows} onToggle={toggleBuff} />
           </div>
         </div>
